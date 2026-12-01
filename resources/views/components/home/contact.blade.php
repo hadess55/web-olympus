@@ -1,84 +1,111 @@
-{{-- resources/views/components/sections/contact.blade.php --}}
-@once
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-  <script>document.addEventListener('DOMContentLoaded',()=>AOS.init({duration:700, once:true, offset:80}))</script>
-  <script defer src="https://code.iconify.design/iconify-icon/1.0.8/iconify-icon.min.js"></script>
-@endonce
+@php
+  $email = $email ?? 'olympusproject5@gmail.com';
+  $phone = $phone ?? '+62 8594 7582 570';
+  $waNumber = preg_replace('/\D/', '', $whatsapp ?? '+6285947582570');
+@endphp
 
-<section id="contact" class="relative scroll-mt-28 py-16 bg-[#f6f8ff]">
-  {{-- BACKDROP (gradien + stripes lembut) --}}
-  {{-- <div class="pointer-events-none absolute inset-0">
-    <div class="absolute inset-0 bg-gradient-to-br from-purple-200/40 via-transparent to-indigo-200/40"></div>
-    <div class="absolute inset-0 opacity-60 [background-image:repeating-linear-gradient(45deg,transparent_0_12px,rgba(255,255,255,.55)_12px_13px)]"></div>
-    <div class="absolute -top-16 -left-16 h-56 w-56 rounded-full bg-violet-300/30 blur-3xl"></div>
-    <div class="absolute -bottom-20 -right-12 h-64 w-64 rounded-full bg-indigo-300/30 blur-3xl"></div>
-  </div> --}}
-
-  <div class="relative container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4">
-    <div class="text-center mb-12" data-aos="fade-up">
-      <span class="text-primary text-sm font-semibold tracking-widest">CONTACT</span>
-      <h2 class="text-3xl md:text-4xl font-bold mt-2 text-gray-900">
-        Ayo ngobrol tentang project kamu
+<section id="contact" class="relative py-24 lg:py-28 scroll-mt-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-14">
+      <div class="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-400/10 px-3.5 py-1 font-mono text-xs uppercase tracking-[0.2em] text-sky-300">
+        <iconify-icon icon="tabler:send" class="text-sm"></iconify-icon>
+        Mulai Kolaborasi
+      </div>
+      <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
+        Ceritakan Visi Proyek Anda kepada Tim Kami
       </h2>
-      <p class="text-gray-600 mt-3 max-w-2xl mx-auto">
-        Isi form di bawah atau hubungi saya lewat email/WhatsApp.
+      <p class="mt-3 text-base text-slate-400">
+        Kirim detail singkat melalui formulir atau terhubung langsung via WhatsApp untuk respons instan.
       </p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-      {{-- Kartu informasi --}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      {{-- Left Direct Channels --}}
       <div class="lg:col-span-5 space-y-4">
-        {{-- <div class="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" data-aos="fade-right">
-          <div class="grid h-12 w-12 place-items-center rounded-xl bg-primary/10">
-            <iconify-icon icon="tabler:map-pin" class="text-primary text-2xl"></iconify-icon>
-          </div>
-          <div>
-            <h3 class="font-semibold text-gray-900">Alamat</h3>
-            <p class="text-gray-600">{{ $address ?? '925 Filbert Street, Pennsylvania 18072' }}</p>
-          </div>
-        </div> --}}
-
-        <div class="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" data-aos="fade-right" data-aos-delay="80">
-          <div class="grid h-12 w-12 place-items-center rounded-xl bg-primary/10">
-            <iconify-icon icon="tabler:mail" class="text-primary text-2xl"></iconify-icon>
-          </div>
-          <div>
-            <h3 class="font-semibold text-gray-900">Email</h3>
-            <a class="text-primary hover:underline" href="mailto:{{ $email ?? 'info@gmail.com' }}">{{ $email ?? 'info@gmail.com' }}</a>
-          </div>
-        </div>
-
-        <div class="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm" data-aos="fade-right" data-aos-delay="140">
-          <div class="grid h-12 w-12 place-items-center rounded-xl bg-primary/10">
-            <iconify-icon icon="tabler:phone" class="text-primary text-2xl"></iconify-icon>
-          </div>
-          <div>
-            <h3 class="font-semibold text-gray-900">Telepon</h3>
-            <a class="text-primary hover:underline" href="tel:{{ ($phone ?? '+45 3411-4411') }}">{{ $phone ?? '+45 3411-4411' }}</a>
-            @if(!empty($whatsapp))
-              <div class="mt-2">
-                <a href="https://wa.me/{{ preg_replace('/\D/','',$whatsapp) }}" target="_blank"
-                   class="inline-flex items-center gap-2 text-sm text-green-600 hover:underline">
-                  <iconify-icon icon="tabler:brand-whatsapp"></iconify-icon> WhatsApp
-                </a>
+        {{-- WhatsApp Card --}}
+        <a
+          href="https://wa.me/{{ $waNumber }}?text={{ urlencode('Halo Tim Olympus Project, saya tertarik mendiskusikan pembuatan website/aplikasi.') }}"
+          target="_blank"
+          rel="noopener"
+          class="bento-card group block rounded-2xl p-6"
+        >
+          <div class="relative z-10 flex items-start gap-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-400 ring-1 ring-emerald-400/30 transition group-hover:scale-105">
+              <iconify-icon icon="tabler:brand-whatsapp" class="text-2xl"></iconify-icon>
+            </div>
+            <div class="flex-1">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-base font-bold text-white">WhatsApp Konsultasi Cepat</h3>
+                <iconify-icon icon="tabler:arrow-up-right" class="text-slate-400 group-hover:text-emerald-400 transition"></iconify-icon>
               </div>
-            @endif
+              <p class="mt-1 text-sm text-slate-300">{{ $phone }}</p>
+              <span class="mt-2 inline-flex items-center gap-1.5 text-xs font-mono text-emerald-400">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                Online · Rata-rata balasan &lt; 15 menit
+              </span>
+            </div>
+          </div>
+        </a>
+
+        {{-- Email Card --}}
+        <a
+          href="mailto:{{ $email }}"
+          class="bento-card group block rounded-2xl p-6"
+        >
+          <div class="relative z-10 flex items-start gap-4">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-sky-400/15 text-sky-300 ring-1 ring-sky-400/30 transition group-hover:scale-105">
+              <iconify-icon icon="tabler:mail-fast" class="text-2xl"></iconify-icon>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <h3 class="font-display text-base font-bold text-white">Email Resmi &amp; Dokumen Brief</h3>
+                <iconify-icon icon="tabler:arrow-up-right" class="text-slate-400 group-hover:text-sky-300 transition"></iconify-icon>
+              </div>
+              <p class="mt-1 text-sm text-slate-300 truncate">{{ $email }}</p>
+              <span class="mt-2 inline-block text-xs text-slate-400">
+                Cocok untuk pengiriman TOR, RFP, atau spesifikasi proyek.
+              </span>
+            </div>
+          </div>
+        </a>
+
+        {{-- Trust Guarantee Card --}}
+        <div class="bento-card rounded-2xl p-6">
+          <div class="relative z-10 space-y-3">
+            <div class="flex items-center gap-2.5 text-sm font-bold text-white">
+              <iconify-icon icon="tabler:shield-check" class="text-xl text-indigo-400"></iconify-icon>
+              <span>Komitmen Profesional Olympus Project</span>
+            </div>
+            <ul class="space-y-2 text-xs sm:text-sm text-slate-400">
+              <li class="flex items-center gap-2">
+                <iconify-icon icon="tabler:check" class="text-sky-400 shrink-0"></iconify-icon>
+                <span>Gratis diskusi awal &amp; rincian estimasi anggaran</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <iconify-icon icon="tabler:check" class="text-sky-400 shrink-0"></iconify-icon>
+                <span>Kerahasiaan ide &amp; data bisnis klien terjamin penuh</span>
+              </li>
+              <li class="flex items-center gap-2">
+                <iconify-icon icon="tabler:check" class="text-sky-400 shrink-0"></iconify-icon>
+                <span>Garansi revisi &amp; pendampingan pasca-peluncuran</span>
+              </li>
+            </ul>
           </div>
         </div>
       </div>
 
-      {{-- Form kontak --}}
-      <div class="lg:col-span-7" data-aos="fade-left">
+      {{-- Right Contact Form --}}
+      <div class="lg:col-span-7">
         @if (session('success'))
-          <div class="mb-4 rounded-xl bg-green-50 text-green-700 px-4 py-3">
-            {{ session('success') }}
+          <div class="mb-5 flex items-center gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 px-5 py-4 text-sm text-emerald-200">
+            <iconify-icon icon="tabler:circle-check-filled" class="text-xl text-emerald-400 shrink-0"></iconify-icon>
+            <span>{{ session('success') }}</span>
           </div>
         @endif
 
         @if ($errors->any())
-          <div class="mb-4 rounded-xl bg-red-50 text-red-700 px-4 py-3">
-            <ul class="list-disc ml-5">
+          <div class="mb-5 rounded-2xl border border-rose-400/30 bg-rose-500/10 px-5 py-4 text-sm text-rose-200">
+            <ul class="list-disc ml-5 space-y-1">
               @foreach ($errors->all() as $err)
                 <li>{{ $err }}</li>
               @endforeach
@@ -86,55 +113,91 @@
           </div>
         @endif
 
-        <form method="POST" action="{{ route('contact.store') }}"
-              class="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.15)]"
-              novalidate>
+        <form
+          method="POST"
+          action="{{ route('contact.store') }}"
+          class="glass-panel rounded-3xl p-6 sm:p-8"
+          novalidate
+        >
           @csrf
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
-              <label class="block text-sm font-medium mb-1 text-gray-800">Nama</label>
-              <input type="text" name="name" value="{{ old('name') }}" required
-                     class="w-full rounded-lg border border-slate-300 bg-white text-gray-900 placeholder-gray-400
-                            px-4 py-3 outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 transition">
+              <label for="contact-name" class="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-2">
+                Nama Lengkap <span class="text-sky-400">*</span>
+              </label>
+              <input
+                id="contact-name"
+                type="text"
+                name="name"
+                value="{{ old('name') }}"
+                placeholder="Nama Anda / Perusahaan"
+                required
+                class="w-full rounded-xl border border-white/10 bg-[#050914]/90 px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-400/15"
+              >
             </div>
 
             <div>
-              <label class="block text-sm font-medium mb-1 text-gray-800">Email</label>
-              <input type="email" name="email" value="{{ old('email') }}" required
-                     class="w-full rounded-lg border border-slate-300 bg-white text-gray-900 placeholder-gray-400
-                            px-4 py-3 outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 transition">
+              <label for="contact-email" class="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-2">
+                Alamat Email <span class="text-sky-400">*</span>
+              </label>
+              <input
+                id="contact-email"
+                type="email"
+                name="email"
+                value="{{ old('email') }}"
+                placeholder="nama@perusahaan.com"
+                required
+                class="w-full rounded-xl border border-white/10 bg-[#050914]/90 px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-400/15"
+              >
             </div>
           </div>
 
-          <div class="mt-4">
-            <label class="block text-sm font-medium mb-1 text-gray-800">Subjek</label>
-            <input type="text" name="subject" value="{{ old('subject') }}"
-                   class="w-full rounded-lg border border-slate-300 bg-white text-gray-900 placeholder-gray-400
-                          px-4 py-3 outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 transition">
+          <div class="mt-5">
+            <label for="contact-subject" class="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-2">
+              Jenis Kebutuhan / Subjek
+            </label>
+            <input
+              id="contact-subject"
+              type="text"
+              name="subject"
+              value="{{ old('subject') }}"
+              placeholder="Contoh: Pembuatan Website Company Profile / Sistem Web Kustom"
+              class="w-full rounded-xl border border-white/10 bg-[#050914]/90 px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-400/15"
+            >
           </div>
 
-          <div class="mt-4">
-            <label class="block text-sm font-medium mb-1 text-gray-800">Pesan</label>
-            <textarea name="message" rows="6" required
-                      class="w-full rounded-lg border border-slate-300 bg-white text-gray-900 placeholder-gray-400
-                             px-4 py-3 outline-none focus:border-primary focus:ring-4 focus:ring-primary/15 transition">{{ old('message') }}</textarea>
+          <div class="mt-5">
+            <label for="contact-message" class="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-2">
+              Detail Proyek <span class="text-sky-400">*</span>
+            </label>
+            <textarea
+              id="contact-message"
+              name="message"
+              rows="5"
+              placeholder="Ceritakan gambaran fitur, referensi, atau target waktu yang Anda harapkan..."
+              required
+              class="w-full rounded-xl border border-white/10 bg-[#050914]/90 px-4 py-3 text-sm text-white placeholder-slate-500 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-400/15"
+            >{{ old('message') }}</textarea>
           </div>
 
           {{-- Honeypot anti-spam --}}
-          <div class="hidden">
-            <label>Website</label>
-            <input type="text" name="website" autocomplete="off">
+          <div class="hidden" aria-hidden="true">
+            <label for="contact-website">Website</label>
+            <input id="contact-website" type="text" name="website" tabindex="-1" autocomplete="off">
           </div>
 
-          <div class="mt-6 flex items-center justify-between gap-3">
-            <button type="submit"
-                    class="inline-flex items-center justify-center rounded-lg bg-indigo-500 px-6 py-3 font-semibold text-white
-                           shadow-md transition hover:bg-indigo-600 hover:shadow-lg focus:ring-4 focus:ring-indigo-500/20">
-              Kirim Pesan
+          <div class="mt-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <button
+              type="submit"
+              class="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 via-cyan-400 to-indigo-500 px-7 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_28px_-5px_rgba(56,189,248,0.55)] transition hover:-translate-y-0.5 hover:shadow-[0_0_38px_-4px_rgba(56,189,248,0.75)] cursor-pointer"
+            >
+              <span>Kirim Pesan Sekarang</span>
+              <iconify-icon icon="tabler:send" class="text-base"></iconify-icon>
             </button>
-            <p class="text-xs text-gray-500">
-              Dengan mengirimkan pesan ini, Anda setuju dengan kebijakan privasi.
+
+            <p class="text-xs text-slate-500">
+              Data Anda aman &amp; hanya digunakan untuk komunikasi proyek.
             </p>
           </div>
         </form>

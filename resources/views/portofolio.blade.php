@@ -1,138 +1,229 @@
 @php
   $techMap = [
-    'tailwind'  => ['label' => 'Tailwind CSS',     'icon' => 'tailwind',  'class' => 'bg-[#E0F2FE] text-[#0EA5E9] ring-[#BAE6FD]'],
-    'bootstrap' => ['label' => 'Bootstrap',        'icon' => 'bootstrap', 'class' => 'bg-[#EFE2FF] text-[#7C3AED] ring-[#E9D5FF]'],
-    'react'     => ['label' => 'React',            'icon' => 'react',     'class' => 'bg-[#E8F9FF] text-[#06B6D4] ring-[#CFFAFE]'],
-    'flutter'   => ['label' => 'Flutter',          'icon' => 'flutter',   'class' => 'bg-[#E6F1FF] text-[#1E88E5] ring-[#C7E0FF]'],
-    'wordpress' => ['label' => 'WordPress',        'icon' => 'wordpress', 'class' => 'bg-[#E9F2FF] text-[#1A76B8] ring-[#CDE2FA]'],
-    'alpine'    => ['label' => 'Alpine.js',        'icon' => 'alpine',    'class' => 'bg-[#E8EDFF] text-[#1C3FAA] ring-[#D5DEFF]'],
-    'laravel'   => ['label' => 'Laravel',          'icon' => 'laravel',   'class' => 'bg-[#FEE2E2] text-[#E11D48] ring-[#FECACA]'],
-    'javascript' => ['label' => 'JavaScript',      'icon'  => 'javascript','class' => 'bg-[#FFF9C4] text-[#000000] ring-[#F7DF1E]',],
-    'nextjs'    => ['label' => 'Next.js',          'icon' => 'nextjs',    'class' => 'bg-gray-100 text-gray-900 ring-gray-200'],
+    'tailwind'   => ['label' => 'Tailwind CSS', 'icon' => 'tailwind',   'invert' => false, 'badge' => 'border-sky-400/25 bg-sky-400/10 text-sky-300'],
+    'bootstrap'  => ['label' => 'Bootstrap',    'icon' => 'bootstrap',  'invert' => false, 'badge' => 'border-purple-400/25 bg-purple-400/10 text-purple-300'],
+    'react'      => ['label' => 'React',        'icon' => 'react',      'invert' => false, 'badge' => 'border-cyan-400/25 bg-cyan-400/10 text-cyan-300'],
+    'flutter'    => ['label' => 'Flutter',      'icon' => 'flutter',    'invert' => false, 'badge' => 'border-blue-400/25 bg-blue-400/10 text-blue-300'],
+    'wordpress'  => ['label' => 'WordPress',    'icon' => 'wordpress',  'invert' => false, 'badge' => 'border-sky-400/25 bg-sky-400/10 text-sky-200'],
+    'alpine'     => ['label' => 'Alpine.js',    'icon' => 'alpine',     'invert' => false, 'badge' => 'border-indigo-400/25 bg-indigo-400/10 text-indigo-300'],
+    'laravel'    => ['label' => 'Laravel',      'icon' => 'laravel',    'invert' => false, 'badge' => 'border-rose-400/25 bg-rose-400/10 text-rose-300'],
+    'javascript' => ['label' => 'JavaScript',   'icon' => 'javascript', 'invert' => false, 'badge' => 'border-amber-400/25 bg-amber-400/10 text-amber-300'],
+    'nextjs'     => ['label' => 'Next.js',      'icon' => 'nextjs',     'invert' => true,  'badge' => 'border-slate-400/25 bg-white/10 text-slate-200'],
   ];
+
+  $availableTechs = collect($portos->items())
+    ->flatMap(fn ($item) => is_array($item->technologies) ? $item->technologies : [])
+    ->map(fn ($t) => strtolower(trim((string) $t)))
+    ->filter()
+    ->unique()
+    ->values()
+    ->all();
 @endphp
-<x-layout>
-  <section class="bg-gray-100 py-12">
-    <div class="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4">
-      <h1 class="text-3xl md:text-4xl font-semibold mb-8 text-gray-900">Project</h1>
 
+<x-layout
+  title="Katalog Portofolio"
+  description="Jelajahi karya website bisnis, aplikasi web kustom, dan sistem digital yang telah dibangun oleh Tim Olympus Project."
+>
+  <section
+    class="relative py-10 lg:py-14"
+    x-data="{
+      selectedTech: 'all',
+      searchQuery: '',
+      matchesFilter(name, techs) {
+        const q = this.searchQuery.trim().toLowerCase();
+        const matchSearch = !q || name.toLowerCase().includes(q);
+        const matchTech = this.selectedTech === 'all' || techs.includes(this.selectedTech);
+        return matchSearch && matchTech;
+      }
+    }"
+  >
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+      {{-- Page Header Banner --}}
+      <div class="bento-card rounded-3xl p-7 sm:p-10 mb-10">
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+          <div class="max-w-2xl">
+            <nav class="flex items-center gap-2 text-xs font-mono text-slate-400 mb-4" aria-label="Breadcrumb">
+              <a href="{{ route('home') }}" class="hover:text-sky-300 transition">Beranda</a>
+              <span>/</span>
+              <span class="text-sky-300">Katalog Portofolio</span>
+            </nav>
+
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
+              Arsip Karya &amp; Studi Kasus
+            </h1>
+            <p class="mt-3 text-sm sm:text-base text-slate-400 leading-relaxed">
+              Kumpulan proyek website korporat, aplikasi bisnis, serta platform kustom yang telah kami rancang dan kembangkan untuk berbagai kebutuhan klien.
+            </p>
+          </div>
+
+          {{-- Search Input --}}
+          @if($portos->isNotEmpty())
+            <div class="w-full lg:w-72 shrink-0">
+              <div class="relative">
+                <iconify-icon icon="tabler:search" class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></iconify-icon>
+                <input
+                  type="search"
+                  x-model="searchQuery"
+                  placeholder="Cari nama proyek..."
+                  class="w-full rounded-xl border border-white/10 bg-[#050914]/90 pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-400/15"
+                >
+              </div>
+            </div>
+          @endif
+        </div>
+
+        {{-- Technology Filter Pills --}}
+        @if(count($availableTechs) > 0)
+          <div class="relative z-10 mt-7 pt-6 border-t border-white/[0.07] flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              @click="selectedTech = 'all'"
+              :class="selectedTech === 'all'
+                ? 'border-sky-400/50 bg-sky-400/20 text-sky-200'
+                : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-white'"
+              class="rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer"
+            >
+              Semua Teknologi
+            </button>
+
+            @foreach($availableTechs as $techKey)
+              @php
+                $meta = $techMap[$techKey] ?? ['label' => ucfirst($techKey), 'icon' => null, 'invert' => false];
+              @endphp
+              <button
+                type="button"
+                @click="selectedTech = '{{ $techKey }}'"
+                :class="selectedTech === '{{ $techKey }}'
+                  ? 'border-sky-400/50 bg-sky-400/20 text-sky-200'
+                  : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-white'"
+                class="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-medium transition cursor-pointer"
+              >
+                @if($meta['icon'])
+                  <img
+                    src="{{ asset('tech-icons/'.$meta['icon'].'.svg') }}"
+                    alt="{{ $meta['label'] }}"
+                    class="h-3.5 w-3.5 object-contain {{ $meta['invert'] ? 'invert brightness-200' : '' }}"
+                  >
+                @endif
+                <span>{{ $meta['label'] }}</span>
+              </button>
+            @endforeach
+          </div>
+        @endif
+      </div>
+
+      {{-- Portfolio Grid --}}
       @if($portos->isEmpty())
-        <div class="text-center text-gray-500 py-16">Belum ada data portofolio.</div>
+        <div class="bento-card rounded-3xl p-14 text-center">
+          <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-sky-400">
+            <iconify-icon icon="tabler:folder-bolt" class="text-2xl"></iconify-icon>
+          </div>
+          <h2 class="mt-4 font-display text-xl font-bold text-white">Belum Ada Data Portofolio</h2>
+          <p class="mt-2 text-sm text-slate-400 max-w-md mx-auto">
+            Silakan hubungi tim kami untuk melihat demo proyek terbaru sesuai kebutuhan bisnis Anda.
+          </p>
+        </div>
       @else
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           @foreach($portos as $p)
-            <article
-              class="relative flex w-full flex-col rounded-xl
-                     bg-white text-gray-700
-                     border border-black/5 shadow-lg transition
-                     hover:-translate-y-1 hover:shadow-xl">
+            @php
+              $techs = array_values(array_filter(array_map(fn ($t) => strtolower(trim((string) $t)), $p->technologies ?? [])));
+              $maxTech = 3;
+            @endphp
 
-              {{-- TOP IMAGE --}}
-              <div class="relative mx-4 mt-4 overflow-hidden rounded-xl bg-clip-border text-white shadow-lg">
+            <article
+              x-show="matchesFilter(@js($p->name), @js($techs))"
+              x-transition.opacity.duration.200ms
+              class="bento-card group flex flex-col rounded-3xl p-3.5"
+            >
+              {{-- Cover Image --}}
+              <a href="{{ route('project.show', $p->slug) }}" class="relative block aspect-[16/10] overflow-hidden rounded-2xl bg-[#050914] ring-1 ring-white/10">
                 <img
                   src="{{ $p->cover_url }}"
                   alt="{{ $p->name }}"
-                  width="768" height="480"
-                  class="w-full h-60 object-cover"
-                  loading="lazy" decoding="async">
-                <div class="absolute inset-0 h-full w-full bg-gradient-to-tr from-transparent via-transparent to-black/60"></div>
+                  width="768"
+                  height="480"
+                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  loading="lazy"
+                  decoding="async"
+                >
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050914]/80 via-transparent to-black/20"></div>
 
-                {{-- logo kecil --}}
-                <button
-                  class="!absolute top-4 right-4 h-8 max-h-[32px] w-8 max-w-[32px] select-none rounded-full
-                         text-center align-middle text-purple-600 transition
-                         hover:bg-purple-500/10 active:bg-purple-500/30"
-                  type="button" aria-label="Brand">
-                  <span class="absolute top-1/5 left-1/5 -translate-y-1/5 -translate-x-1/5 transform">
-                    <img src="{{ asset('default/logo2.png') }}" alt="logo" class="w-5 h-5 object-contain">
-                  </span>
-                </button>
-              </div>
+                <div class="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/75 ring-1 ring-white/20 backdrop-blur-md">
+                  <img src="{{ asset('default/logo2.png') }}" alt="Olympus Project" class="h-6 w-6 rounded-full object-contain">
+                </div>
 
-              {{-- BODY --}}
-              <div class="p-6">
-                <div class="flex items-center justify-between">
-                  <h5 class="block text-xl font-medium leading-snug tracking-normal text-gray-900">
-                    {{ $p->name }}
-                  </h5> 
+                @if($p->formatted_date)
+                  <div class="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/65 px-2.5 py-1 font-mono text-[11px] text-slate-200 backdrop-blur-md">
+                    <iconify-icon icon="tabler:calendar-event" class="text-sky-400"></iconify-icon>
+                    <span>{{ $p->formatted_date }}</span>
+                  </div>
+                @endif
+              </a>
 
-                  @if($p->formatted_date)
-                    <p class="flex items-center gap-1.5 text-base leading-relaxed text-gray-700">
-                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"
-                             fill="currentColor" class="-mt-0.5 h-5 w-5 text-indigo-600">
-                          <path d="M6 2a1 1 0 0 1 1 1v1h6V3a1 1 0 1 1 2 0v1h1.5A1.5 1.5 0 0 1 18 5.5V7H2V5.5A1.5 1.5 0 0 1 3.5 4H5V3a1 1 0 0 1 1-1Z"/>
-                          <path d="M2 8h16v6.5A1.5 1.5 0 0 1 16.5 16h-13A1.5 1.5 0 0 1 2 14.5V8Z"/>
-                        </svg>
-                      {{ $p->formatted_date }}
+              {{-- Body --}}
+              <div class="relative z-10 flex flex-1 flex-col justify-between px-2.5 pt-5 pb-2">
+                <div>
+                  <h2 class="font-display text-xl font-bold text-white line-clamp-1 group-hover:text-sky-300 transition-colors">
+                    <a href="{{ route('project.show', $p->slug) }}">{{ $p->name }}</a>
+                  </h2>
+
+                  @if(count($techs) > 0)
+                    <div class="mt-3 flex flex-wrap gap-1.5">
+                      @foreach(array_slice($techs, 0, $maxTech) as $key)
+                        @php
+                          $m = $techMap[$key] ?? ['label' => ucfirst($key), 'icon' => null, 'invert' => false, 'badge' => 'border-white/15 bg-white/5 text-slate-300'];
+                        @endphp
+                        <span class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium {{ $m['badge'] }}">
+                          @if($m['icon'])
+                            <img
+                              src="{{ asset('tech-icons/'.$m['icon'].'.svg') }}"
+                              alt="{{ $m['label'] }}"
+                              class="h-3 w-3 shrink-0 object-contain {{ $m['invert'] ? 'invert brightness-200' : '' }}"
+                              loading="lazy"
+                              decoding="async"
+                            >
+                          @endif
+                          {{ $m['label'] }}
+                        </span>
+                      @endforeach
+
+                      @if(count($techs) > $maxTech)
+                        <span class="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-slate-400">
+                          +{{ count($techs) - $maxTech }} lainnya
+                        </span>
+                      @endif
+                    </div>
+                  @endif
+
+                  @if($p->excerpt)
+                    <p class="mt-3.5 text-sm leading-relaxed text-slate-400 line-clamp-2">
+                      {{ $p->excerpt }}
                     </p>
                   @endif
                 </div>
 
-                {{-- @if(!empty($p->technologies))
-                  <div class="mt-2 flex flex-wrap gap-2">
-                    @foreach($p->technologies as $key)
-                      @php
-                        $m = $techMap[$key] ?? ['label' => ucfirst($key), 'icon' => null, 'class' => 'bg-gray-100 text-gray-700 ring-gray-200'];
-                      @endphp
-                      <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium
-                                  ring-1 ring-inset {{ $m['class'] }}">
-                        @if($m['icon'])
-                          <img src="{{ asset('tech-icons/'.$m['icon'].'.svg') }}" alt="{{ $m['label'] }}"
-                              class="h-3.5 w-3.5 shrink-0" loading="lazy" decoding="async">
-                        @endif
-                        {{ $m['label'] }}
-                      </span>
-                    @endforeach
-                  </div>
-                @endif --}}
-
-                @php $max = 3; @endphp
-                  <div class="mt-2 flex flex-wrap gap-2">
-                    @foreach(array_slice($p->technologies, 0, $max) as $key)
-                      @php
-                          $m = $techMap[$key] ?? ['label' => ucfirst($key), 'icon' => null, 'class' => 'bg-gray-100 text-gray-700 ring-gray-200'];
-                        @endphp
-                        <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-medium
-                                    ring-1 ring-inset {{ $m['class'] }}">
-                          @if($m['icon'])
-                            <img src="{{ asset('tech-icons/'.$m['icon'].'.svg') }}" alt="{{ $m['label'] }}"
-                                class="h-3.5 w-3.5 shrink-0" loading="lazy" decoding="async">
-                          @endif
-                          {{ $m['label'] }}
-                        </span>
-                    @endforeach
-
-                    @if(count($p->technologies) > $max)
-                      <span class="px-2 py-1 rounded-md text-xs font-medium ring-1 ring-inset
-                                  bg-gray-100 text-gray-700 ring-gray-200">
-                        +{{ count($p->technologies) - $max }} lainnya
-                      </span>
-                    @endif
-                  </div>
-
-                @if($p->excerpt)
-                  <p class="mt-2 text-base font-light leading-relaxed text-gray-700">
-                    {{ $p->excerpt }}
-                  </p>
-                @endif
-              </div>
-
-              {{-- CTA --}}
-              <div class="p-6 pt-3">
-                <a a href="{{ route('project.show', $p->slug) }}"
-                   class="block w-full select-none rounded-lg bg-indigo-500 py-3.5 px-7 text-center text-sm font-bold uppercase text-white
-                          shadow-md shadow-indigo-600/20 transition-all hover:shadow-lg hover:shadow-blue-indigo/40 focus:opacity-[0.9]">
-                  Detail
-                </a>
+                <div class="mt-6 pt-4 border-t border-white/[0.07]">
+                  <a
+                    href="{{ route('project.show', $p->slug) }}"
+                    class="inline-flex w-full items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition group-hover:border-sky-400/40 group-hover:bg-sky-400/15 group-hover:text-sky-200"
+                  >
+                    <span>Lihat Studi Kasus</span>
+                    <iconify-icon icon="tabler:arrow-right" class="text-base transition-transform duration-200 group-hover:translate-x-1"></iconify-icon>
+                  </a>
+                </div>
               </div>
             </article>
           @endforeach
         </div>
 
         {{-- Pagination --}}
-        <div class="mt-10">
-          {{ $portos->onEachSide(1)->links() }}
-        </div>
+        @if($portos->hasPages())
+          <div class="mt-12">
+            {{ $portos->onEachSide(1)->links() }}
+          </div>
+        @endif
       @endif
     </div>
   </section>

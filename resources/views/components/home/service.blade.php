@@ -1,131 +1,165 @@
-{{-- resources/views/components/sections/services.blade.php --}}
-@once
-  {{-- AOS untuk animasi masuk --}}
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
-  <script>document.addEventListener('DOMContentLoaded',()=>AOS.init({duration:700, once:true, offset:80}))</script>
+@php
+  $bentoSpans = [
+    0 => 'lg:col-span-7',
+    1 => 'lg:col-span-5',
+    2 => 'lg:col-span-4',
+    3 => 'lg:col-span-4',
+    4 => 'lg:col-span-4',
+    5 => 'lg:col-span-12',
+  ];
 
-  {{-- Iconify --}}
-  <script defer src="https://code.iconify.design/iconify-icon/1.0.8/iconify-icon.min.js"></script>
+  $workflowSteps = [
+    [
+      'step' => '01',
+      'icon' => 'tabler:radar-2',
+      'title' => 'Discovery & Pemetaan Kebutuhan',
+      'desc' => 'Kami mendalami tujuan bisnis, target audiens, serta alur operasional Anda untuk menyusun spesifikasi fitur yang tepat guna.',
+    ],
+    [
+      'step' => '02',
+      'icon' => 'tabler:layout-board-split',
+      'title' => 'Arsitektur UI/UX & Desain Sistem',
+      'desc' => 'Merancang antarmuka modern yang selaras dengan identitas brand Anda—intuitif di desktop maupun perangkat mobile.',
+    ],
+    [
+      'step' => '03',
+      'icon' => 'tabler:code-asterix',
+      'title' => 'Pengembangan & Pengujian Ketat',
+      'desc' => 'Penulisan kode bersih berstandar industri dengan progres transparan, optimasi query, dan uji keamanan menyeluruh.',
+    ],
+    [
+      'step' => '04',
+      'icon' => 'tabler:rocket',
+      'title' => 'Peluncuran, Serah Terima & Support',
+      'desc' => 'Deployment ke server produksi, panduan penggunaan panel admin, serta dukungan garansi pasca-rilis agar bisnis berjalan tenang.',
+    ],
+  ];
+@endphp
 
-  {{-- ====== POLISH: Spotlight + Pattern + Gradient Border ====== --}}
-  <style>
-    /* Cahaya mengikuti kursor */
-    .spotlight {
-      position: relative;
-      --x: 50%;
-      --y: 50%;
-      border-radius: 1rem; /* 2xl */
-      overflow: hidden;
-      isolation: isolate;
-    }
-    .spotlight::before{
-      content:"";
-      position:absolute; inset:-1px;
-      border-radius: inherit;
-      pointer-events:none;
-      background: radial-gradient(220px circle at var(--x) var(--y),
-                  rgba(59,130,246,.22), rgba(59,130,246,0) 45%);
-      opacity:0; transition:opacity .28s ease;
-      z-index:1;
-    }
-    .spotlight:hover::before{ opacity:1; }
-
-    /* Pola lembut di dalam kartu */
-    .pattern-soft{
-      background-image:
-        radial-gradient( rgba(2,6,23,0.05) 1px, transparent 1px );
-      background-size: 12px 12px;
-      background-position: -6px -6px;
-    }
-
-    /* Agar gradient border rapi */
-    .card-wrap{ position:relative; border-radius:1rem; }
-  </style>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      document.querySelectorAll('[data-spotlight]').forEach((el) => {
-        el.addEventListener('mousemove', (e) => {
-          const r = el.getBoundingClientRect();
-          el.style.setProperty('--x', (e.clientX - r.left) + 'px');
-          el.style.setProperty('--y', (e.clientY - r.top)  + 'px');
-        });
-      });
-    });
-  </script>
-@endonce
-
-<section id="services" class="py-16 bg-white scroll-mt-28">
-  <div class="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4">
-    <div class="text-center mb-12" data-aos="fade-up">
-      <span class="text-primary text-sm font-semibold tracking-widest">KEAHLIAN & LAYANAN</span>
-      <h2 class="text-3xl md:text-4xl font-bold mt-2 text-gray-900">Apa yang bisa saya bantu</h2>
-      <p class="mt-3 max-w-2xl mx-auto text-gray-600">
-        Solusi end-to-end dari perencanaan, pengembangan hingga pengiriman.
+{{-- ==================== BENTO SERVICES SECTION ==================== --}}
+<section id="services" class="relative py-24 lg:py-28 scroll-mt-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    {{-- Section Header --}}
+    <div class="max-w-3xl">
+      <div class="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-400/10 px-3.5 py-1 font-mono text-xs uppercase tracking-[0.2em] text-sky-300">
+        <iconify-icon icon="tabler:layers-subtract" class="text-sm"></iconify-icon>
+        Kapabilitas &amp; Layanan
+      </div>
+      <h2 class="mt-4 font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold tracking-tight text-white leading-[1.15]">
+        Solusi Rekayasa Digital End-to-End untuk Pertumbuhan Bisnis
+      </h2>
+      <p class="mt-4 text-base sm:text-lg text-slate-400 leading-relaxed">
+        Dari perancangan antarmuka hingga infrastruktur server, tim Olympus Project memastikan setiap produk dibangun dengan presisi tinggi.
       </p>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      @foreach($services as $s)
-        {{-- GRADIENT BORDER WRAP --}}
-        <div
-          class="card-wrap p-[1px] bg-[conic-gradient(at_0%_0%,#60a5fa33,#c084fc33,#fb718533,#60a5fa33)]
-                 hover:bg-[conic-gradient(at_0%_0%,#60a5fa66,#c084fc66,#fb718566,#60a5fa66)]
-                 transition"
-          data-aos="fade-up" data-aos-delay="{{ $loop->index*80 }}"
-        >
-          {{-- KARTU --}}
-          <article
-            data-spotlight
-            class="spotlight group pattern-soft rounded-2xl bg-white text-gray-700 p-6
-                   border border-white shadow-[0_12px_30px_-12px_rgba(0,0,0,.18)]
-                   hover:shadow-[0_20px_50px_-20px_rgba(99,102,241,.45)]
-                   transition-transform duration-300 hover:-translate-y-1"
-          >
-            <div class="relative z-[2] flex items-center gap-3">
-              <div class="grid h-12 w-12 place-items-center rounded-xl
-                          bg-gradient-to-br from-violet-300 to-indigo-300
-                          shadow-inner">
-                @if(!empty($s['icon']))
-                  <iconify-icon icon="{{ $s['icon'] }}" class="text-primary text-2xl"></iconify-icon>
+    {{-- Asymmetric Bento Grid --}}
+    <div class="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
+      @foreach($services as $index => $s)
+        @php
+          $spanClass = $bentoSpans[$index] ?? 'lg:col-span-4';
+          $isFullRow = $spanClass === 'lg:col-span-12';
+        @endphp
+
+        <article class="bento-card group rounded-3xl p-6 sm:p-8 {{ $spanClass }} {{ $isFullRow ? 'md:col-span-2' : '' }}">
+          <div class="relative z-10 flex h-full flex-col justify-between {{ $isFullRow ? 'lg:flex-row lg:items-center gap-8' : '' }}">
+            <div class="{{ $isFullRow ? 'max-w-3xl' : '' }}">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex h-12 w-12 items-center justify-center rounded-2xl border border-sky-400/25 bg-gradient-to-br from-sky-400/15 to-indigo-500/15 text-sky-300 shadow-[0_0_25px_-6px_rgba(56,189,248,0.4)] transition duration-300 group-hover:scale-105 group-hover:border-sky-400/50">
+                  @if(!empty($s['icon']))
+                    <iconify-icon icon="{{ $s['icon'] }}" class="text-2xl"></iconify-icon>
+                  @endif
+                </div>
+
+                @if(!empty($s['badge']))
+                  <span class="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-slate-400">
+                    {{ $s['badge'] }}
+                  </span>
                 @endif
               </div>
-              <h3 class="text-xl font-semibold text-gray-900">{{ $s['title'] }}</h3>
+
+              <h3 class="mt-6 font-display text-xl sm:text-2xl font-bold text-white group-hover:text-sky-200 transition-colors">
+                {{ $s['title'] }}
+              </h3>
+
+              @if(!empty($s['desc']))
+                <p class="mt-3 text-sm sm:text-base leading-relaxed text-slate-400">
+                  {{ $s['desc'] }}
+                </p>
+              @endif
             </div>
 
-            @if(!empty($s['desc']))
-              <p class="relative z-[2] mt-4 leading-relaxed text-gray-600">
-                {{ $s['desc'] }}
-              </p>
-            @endif
+            <div class="{{ $isFullRow ? 'shrink-0 flex flex-col items-start lg:items-end gap-4' : 'mt-6 pt-5 border-t border-white/[0.06]' }}">
+              @if(!empty($s['tags']) && is_array($s['tags']))
+                <div class="flex flex-wrap gap-2">
+                  @foreach($s['tags'] as $tag)
+                    <span class="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-xs text-slate-300">
+                      {{ $tag }}
+                    </span>
+                  @endforeach
+                </div>
+              @endif
 
-            @if(!empty($s['tags']) && is_array($s['tags']))
-              <div class="relative z-[2] mt-5 flex flex-wrap gap-2">
-                @foreach($s['tags'] as $tag)
-                  <span
-                    class="rounded-full px-3 py-1 text-xs font-medium text-gray-700
-                           bg-gradient-to-br from-violet-300 to-indigo-300
-                           border border-indigo-100 shadow-sm">
-                    #{{ $tag }}
-                  </span>
-                @endforeach
+              @if($isFullRow)
+                <a
+                  href="#contact"
+                  class="inline-flex items-center gap-2 rounded-xl bg-white/10 px-5 py-2.5 text-sm font-semibold text-white ring-1 ring-white/15 transition hover:bg-sky-400 hover:text-slate-950 hover:ring-sky-400"
+                >
+                  <span>Diskusikan Kebutuhan Anda</span>
+                  <iconify-icon icon="tabler:arrow-up-right" class="text-base"></iconify-icon>
+                </a>
+              @endif
+            </div>
+          </div>
+        </article>
+      @endforeach
+    </div>
+  </div>
+</section>
+
+{{-- ==================== WORKFLOW / CREDIBILITY SECTION ==================== --}}
+<section id="workflow" class="relative py-20 lg:py-24 border-t border-white/[0.06] bg-[#060a15]/60 scroll-mt-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-14">
+      <div class="max-w-2xl">
+        <div class="inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-indigo-400/10 px-3.5 py-1 font-mono text-xs uppercase tracking-[0.2em] text-indigo-300">
+          <iconify-icon icon="tabler:git-branch" class="text-sm"></iconify-icon>
+          Metodologi Kerja
+        </div>
+        <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
+          Alur Pengerjaan yang Jelas, Terukur &amp; Tanpa Drama
+        </h2>
+      </div>
+      <p class="max-w-md text-sm sm:text-base text-slate-400">
+        Setiap tahap terdokumentasi dengan rapi sehingga Anda selalu mengetahui progres aktual proyek Anda.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      @foreach($workflowSteps as $w)
+        <div class="bento-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
+          <div class="relative z-10">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-3xl font-bold bg-gradient-to-br from-sky-300 to-indigo-400 bg-clip-text text-transparent">
+                {{ $w['step'] }}
+              </span>
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-sky-300">
+                <iconify-icon icon="{{ $w['icon_fallback'] ?? $w['icon'] }}" class="text-xl"></iconify-icon>
               </div>
-            @endif
+            </div>
 
-            @if(!empty($s['link']))
-              <a href="{{ $s['link'] }}"
-                 class="relative z-[2] mt-6 inline-flex items-center gap-2 text-primary font-medium
-                        group-hover:gap-3 transition-all">
-                Pelajari lebih lanjut <span aria-hidden="true">›</span>
-              </a>
-            @endif
+            <h3 class="mt-6 font-display text-lg font-bold text-white">
+              {{ $w['title'] }}
+            </h3>
+            <p class="mt-2.5 text-sm leading-relaxed text-slate-400">
+              {{ $w['desc'] }}
+            </p>
+          </div>
 
-            {{-- ACCENT BAR muncul saat hover --}}
-            <div class="absolute bottom-0 left-0 right-0 h-1
-                        bg-gradient-to-r from-blue-500/30 via-fuchsia-500/40 to-rose-500/30
-                        opacity-0 group-hover:opacity-100 transition"></div>
-          </article>
+          <div class="relative z-10 mt-6 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-mono text-slate-500">
+            <span>STAGE {{ $w['step'] }}</span>
+            <iconify-icon icon="tabler:arrow-right" class="text-sky-400/70"></iconify-icon>
+          </div>
         </div>
       @endforeach
     </div>

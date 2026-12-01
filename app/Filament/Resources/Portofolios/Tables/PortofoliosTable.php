@@ -2,9 +2,12 @@
 
 namespace App\Filament\Resources\Portofolios\Tables;
 
+use App\Models\Portofolio;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -14,18 +17,42 @@ class PortofoliosTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->defaultSort('create_date', 'desc')
             ->columns([
-                TextColumn::make('name')
-                        ->label('Project'),
-                TextColumn::make('create_date') 
-                    ->label('Tanggal Buat')
-                    ->date('j M, Y')
+                ImageColumn::make('tumbnail')
+                    ->label('Cover')
+                    ->disk('public')
+                    ->imageHeight(44),
 
+                TextColumn::make('name')
+                    ->label('Nama Proyek')
+                    ->searchable()
+                    ->sortable()
+                    ->weight('bold'),
+
+                TextColumn::make('slug')
+                    ->label('Slug')
+                    ->color('gray')
+                    ->toggleable(),
+
+                TextColumn::make('technologies')
+                    ->label('Teknologi')
+                    ->badge(),
+
+                TextColumn::make('create_date')
+                    ->label('Tanggal Buat')
+                    ->date('d M Y')
+                    ->sortable(),
             ])
             ->filters([
                 //
             ])
             ->recordActions([
+                Action::make('preview')
+                    ->label('Lihat Web')
+                    ->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                    ->color('gray')
+                    ->url(fn (Portofolio $record): string => route('project.show', $record->slug), shouldOpenInNewTab: true),
                 EditAction::make(),
             ])
             ->toolbarActions([

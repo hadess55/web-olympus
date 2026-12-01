@@ -20,7 +20,13 @@ class PortofolioResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
-    protected static ?string $recordTitleAttribute = 'Portofolio';
+    protected static ?string $navigationLabel = 'Portofolio';
+
+    protected static ?string $modelLabel = 'Portofolio';
+
+    protected static ?string $pluralModelLabel = 'Portofolio';
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     public static function form(Schema $schema): Schema
     {

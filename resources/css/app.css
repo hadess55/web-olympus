@@ -4,3 +4,157 @@
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
+
+@theme {
+    --font-sans: "Plus Jakarta Sans", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Space Grotesk", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+    --color-obsidian-950: #04070f;
+    --color-obsidian-900: #080d1a;
+    --color-obsidian-800: #0f1629;
+    --color-obsidian-700: #18223b;
+    --color-primary: #38bdf8;
+    --color-accent: #818cf8;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        background-color: #04070f;
+        color: #f8fafc;
+        color-scheme: dark;
+    }
+
+    body {
+        background-color: #04070f;
+        color: #e2e8f0;
+        font-family: var(--font-sans);
+    }
+
+    ::selection {
+        background-color: rgba(56, 189, 248, 0.3);
+        color: #ffffff;
+    }
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Architectural perspective grid inspired by Meshy.ai & 3D AI Studio */
+.olympus-grid {
+    background-size: 56px 56px;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+}
+
+.olympus-dots {
+    background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+    background-size: 24px 24px;
+}
+
+/* Frosted glass card surface */
+.glass-panel {
+    background: linear-gradient(180deg, rgba(16, 24, 44, 0.72) 0%, rgba(8, 13, 26, 0.86) 100%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+        0 20px 50px -24px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+}
+
+/* Interactive cursor-tracking glow card */
+.bento-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(7, 11, 22, 0.9) 100%);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.bento-card:hover {
+    border-color: rgba(56, 189, 248, 0.35);
+    box-shadow:
+        0 24px 60px -24px rgba(14, 165, 233, 0.25),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+}
+
+.bento-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 0%),
+        rgba(56, 189, 248, 0.13),
+        rgba(129, 140, 248, 0.06) 40%,
+        transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.35s ease;
+    z-index: 0;
+}
+
+.bento-card:hover::before {
+    opacity: 1;
+}
+
+/* Infinite smooth marquee with edge fade */
+.marquee-mask {
+    mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+}
+
+@keyframes olympus-marquee {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+.animate-olympus-marquee {
+    animation: olympus-marquee 28s linear infinite;
+}
+
+.animate-olympus-marquee:hover {
+    animation-play-state: paused;
+}
+
+@keyframes olympus-float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+.animate-float-slow {
+    animation: olympus-float 6s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+    animation: olympus-float 7s ease-in-out 1.8s infinite;
+}
+
+/* Swiper custom dark theme pagination & navigation */
+.olympus-swiper .swiper-pagination-bullet {
+    background: rgba(148, 163, 184, 0.4);
+    opacity: 1;
+    width: 8px;
+    height: 8px;
+    transition: all 0.3s ease;
+}
+
+.olympus-swiper .swiper-pagination-bullet-active {
+    background: linear-gradient(90deg, #38bdf8, #818cf8);
+    width: 26px;
+    border-radius: 9999px;
+}

@@ -1,191 +1,331 @@
 @php
   $techMap = [
-    'tailwind'  => ['label' => 'Tailwind CSS',     'icon' => 'tailwind',  'class' => 'bg-[#E0F2FE] text-[#0EA5E9] ring-[#BAE6FD]'],
-    'bootstrap' => ['label' => 'Bootstrap',        'icon' => 'bootstrap', 'class' => 'bg-[#EFE2FF] text-[#7C3AED] ring-[#E9D5FF]'],
-    'react'     => ['label' => 'React',            'icon' => 'react',     'class' => 'bg-[#E8F9FF] text-[#06B6D4] ring-[#CFFAFE]'],
-    'flutter'   => ['label' => 'Flutter',          'icon' => 'flutter',   'class' => 'bg-[#E6F1FF] text-[#1E88E5] ring-[#C7E0FF]'],
-    'wordpress' => ['label' => 'WordPress',        'icon' => 'wordpress', 'class' => 'bg-[#E9F2FF] text-[#1A76B8] ring-[#CDE2FA]'],
-    'alpine'    => ['label' => 'Alpine.js',        'icon' => 'alpine',    'class' => 'bg-[#E8EDFF] text-[#1C3FAA] ring-[#D5DEFF]'],
-    'laravel'   => ['label' => 'Laravel',          'icon' => 'laravel',   'class' => 'bg-[#FEE2E2] text-[#E11D48] ring-[#FECACA]'],
-    'javascript' => ['label' => 'JavaScript',      'icon'  => 'javascript','class' => 'bg-[#FFF9C4] text-[#000000] ring-[#F7DF1E]',],
-    'nextjs'    => ['label' => 'Next.js',          'icon' => 'nextjs',    'class' => 'bg-gray-100 text-gray-900 ring-gray-200'],
+    'tailwind'   => ['label' => 'Tailwind CSS', 'icon' => 'tailwind',   'invert' => false, 'badge' => 'border-sky-400/25 bg-sky-400/10 text-sky-300'],
+    'bootstrap'  => ['label' => 'Bootstrap',    'icon' => 'bootstrap',  'invert' => false, 'badge' => 'border-purple-400/25 bg-purple-400/10 text-purple-300'],
+    'react'      => ['label' => 'React',        'icon' => 'react',      'invert' => false, 'badge' => 'border-cyan-400/25 bg-cyan-400/10 text-cyan-300'],
+    'flutter'    => ['label' => 'Flutter',      'icon' => 'flutter',    'invert' => false, 'badge' => 'border-blue-400/25 bg-blue-400/10 text-blue-300'],
+    'wordpress'  => ['label' => 'WordPress',    'icon' => 'wordpress',  'invert' => false, 'badge' => 'border-sky-400/25 bg-sky-400/10 text-sky-200'],
+    'alpine'     => ['label' => 'Alpine.js',    'icon' => 'alpine',     'invert' => false, 'badge' => 'border-indigo-400/25 bg-indigo-400/10 text-indigo-300'],
+    'laravel'    => ['label' => 'Laravel',      'icon' => 'laravel',    'invert' => false, 'badge' => 'border-rose-400/25 bg-rose-400/10 text-rose-300'],
+    'javascript' => ['label' => 'JavaScript',   'icon' => 'javascript', 'invert' => false, 'badge' => 'border-amber-400/25 bg-amber-400/10 text-amber-300'],
+    'nextjs'     => ['label' => 'Next.js',      'icon' => 'nextjs',     'invert' => true,  'badge' => 'border-slate-400/25 bg-white/10 text-slate-200'],
   ];
+
+  $allPreviewImages = array_values(array_unique(array_filter([$coverUrl, ...($gallery ?? [])])));
+  $waInquiryUrl = 'https://wa.me/6285947582570?text=' . urlencode("Halo Tim Olympus Project, saya tertarik mendiskusikan pembuatan project serupa dengan: {$portofolio->name}");
 @endphp
-<x-layout>
-  <section class="bg-gray-50 py-10">
-    <div class="container mx-auto lg:max-w-screen-xl md:max-w-screen-md px-4">
-      {{-- Breadcrumb / Back --}}
-      <div class="mb-6">
-        <a href="{{ route('project') }}" class="inline-flex items-center gap-2 text-sm text-primary hover:underline">
-          ‹ Kembali
+
+<x-layout
+  :title="$portofolio->name"
+  :description="$portofolio->excerpt"
+>
+  <section
+    class="relative py-10 lg:py-14"
+    x-data="{
+      lightboxOpen: false,
+      activeIndex: 0,
+      images: @js($allPreviewImages),
+      openLightbox(index) {
+        this.activeIndex = index;
+        this.lightboxOpen = true;
+        document.body.style.overflow = 'hidden';
+      },
+      closeLightbox() {
+        this.lightboxOpen = false;
+        document.body.style.overflow = '';
+      },
+      nextImage() {
+        if (!this.images.length) return;
+        this.activeIndex = (this.activeIndex + 1) % this.images.length;
+      },
+      prevImage() {
+        if (!this.images.length) return;
+        this.activeIndex = (this.activeIndex - 1 + this.images.length) % this.images.length;
+      }
+    }"
+    @keydown.escape.window="if (lightboxOpen) closeLightbox()"
+    @keydown.arrow-right.window="if (lightboxOpen) nextImage()"
+    @keydown.arrow-left.window="if (lightboxOpen) prevImage()"
+  >
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+      {{-- Top Breadcrumb & Back Link --}}
+      <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+        <nav class="flex items-center gap-2 text-xs font-mono text-slate-400" aria-label="Breadcrumb">
+          <a href="{{ route('home') }}" class="hover:text-sky-300 transition">Beranda</a>
+          <span>/</span>
+          <a href="{{ route('project') }}" class="hover:text-sky-300 transition">Portofolio</a>
+          <span>/</span>
+          <span class="text-sky-300 truncate max-w-[220px] sm:max-w-sm">{{ $portofolio->name }}</span>
+        </nav>
+
+        <a
+          href="{{ route('project') }}"
+          class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-sky-400/40 hover:text-white"
+        >
+          <iconify-icon icon="tabler:arrow-left" class="text-sky-400 text-sm"></iconify-icon>
+          <span>Kembali ke Katalog</span>
         </a>
       </div>
 
-      {{-- GRID 2 KOLOM --}}
-      <div class="grid lg:grid-cols-12 gap-8">
+      {{-- Main Two-Column Layout --}}
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-        {{-- ================= LEFT: KONTEN UTAMA ================= --}}
-        <div class="lg:col-span-8">
-          {{-- COVER (banner lebih pendek & responsif) --}}
-          <div class="rounded-2xl bg-white border border-gray-200 p-6 shadow-sm">
-            <div class="relative overflow-hidden rounded-2xl shadow-lg bg-white">
-            <div class="h-[clamp(180px,32vh,420px)]">
-              <img
-                src="{{ $coverUrl }}"
-                alt="{{ $portofolio->name }}"
-                class="w-full h-full object-cover"
-                loading="eager" decoding="async"
-              >
-              <div class="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent"></div>
+        {{-- LEFT: Primary Case Study Content --}}
+        <div class="lg:col-span-8 space-y-6">
+          <div class="glass-panel rounded-3xl p-4 sm:p-6">
+            {{-- Hero Cover Image --}}
+            <div
+              class="group relative overflow-hidden rounded-2xl bg-[#050914] ring-1 ring-white/10 cursor-zoom-in"
+              @click="openLightbox(0)"
+            >
+              <div class="aspect-[16/10] max-h-[460px] w-full">
+                <img
+                  src="{{ $coverUrl }}"
+                  alt="{{ $portofolio->name }}"
+                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  loading="eager"
+                  decoding="async"
+                >
+              </div>
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050914]/70 via-transparent to-transparent"></div>
+
+              <div class="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-black/70 px-3 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md">
+                <iconify-icon icon="tabler:zoom-in" class="text-sky-400"></iconify-icon>
+                <span>Perbesar Gambar</span>
+              </div>
             </div>
 
-            {{-- Date chip --}}
-            @if(!empty($dateText))
-              <div class="absolute bottom-3 right-3">
-                <span class="inline-flex items-center gap-1 rounded-full bg-white/90 text-gray-700 text-xs px-3 py-1 shadow">
-                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M6 2a1 1 0 0 1 1 1v1h6V3a1 1 0 1 1 2 0v1h1.5A1.5 1.5 0 0 1 18 5.5V7H2V5.5A1.5 1.5 0 0 1 3.5 4H5V3a1 1 0 0 1 1-1Z"/><path d="M2 8h16v6.5A1.5 1.5 0 0 1 16.5 16h-13A1.5 1.5 0 0 1 2 14.5V8Z"/></svg>
-                  {{ $dateText }}
+            {{-- Title & Tech Stack --}}
+            <div class="mt-6 px-1 sm:px-2">
+              <div class="flex flex-wrap items-center gap-3 text-xs font-mono text-slate-400">
+                <span class="inline-flex items-center gap-1.5 rounded-md border border-sky-400/25 bg-sky-400/10 px-2.5 py-1 text-sky-300">
+                  <iconify-icon icon="tabler:verified" class="text-sm"></iconify-icon>
+                  Olympus Case Study
                 </span>
-              </div>
-            @endif
-          </div>
-
-          {{-- Judul --}}
-          <h1 class="mt-5 text-2xl md:text-3xl font-semibold text-gray-900">
-            {{ $portofolio->name }}
-          </h1>
-
-         @if(!empty($technologies))
-          <div class="mt-5 flex flex-wrap gap-2">
-            @foreach($technologies as $key)
-              @php
-                $m = $techMap[$key] ?? ['label' => ucfirst($key), 'icon' => null, 'class' => 'bg-gray-100 text-gray-700 ring-gray-200'];
-              @endphp
-              <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md text-sm font-medium ring-1 ring-inset {{ $m['class'] }}">
-                @if($m['icon'])
-                  <img src="{{ asset('tech-icons/'.$m['icon'].'.svg') }}" alt="{{ $m['label'] }}" class="h-3.5 w-3.5">
+                @if(!empty($dateText))
+                  <span class="inline-flex items-center gap-1.5">
+                    <iconify-icon icon="tabler:calendar-event" class="text-sky-400"></iconify-icon>
+                    {{ $dateText }}
+                  </span>
                 @endif
-                {{ $m['label'] }}
-              </span>
-            @endforeach
-          </div>
-        @endif
-
-          {{-- GALERI (thumbnail -> popup, tidak pindah halaman) --}}
-          @if(!empty($gallery) && count($gallery))
-            <div class="mt-5">
-              <h3 class="text-sm font-semibold text-gray-600 mb-3">Galeri</h3>
-              <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
-                @foreach($gallery as $url)
-                  <button type="button" data-gl="{{ $url }}"
-                          class="group relative overflow-hidden rounded-lg bg-gray-100 aspect-[4/3]">
-                    <img src="{{ $url }}" alt="gallery"
-                         class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
-                    <span class="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition"></span>
-                  </button>
-                @endforeach
-              </div>
-            </div>
-          @endif
-
-          {{-- Artikel / Deskripsi --}}
-          @if(!empty($portofolio->description))
-            <div class="mt-6 ">
-              <h3 class="mb-2 text-base font-semibold text-gray-800">Deskripsi</h3>
-              <div class="prose max-w-none text-gray-700 leading-relaxed">
-                {!! nl2br(e($portofolio->description)) !!}
-              </div>
-            </div>
-          @endif
-
-        </div>
-          </div>
-          
-
-        {{-- ================= RIGHT: SIDEBAR PROJECT LAIN ================= --}}
-        <aside class="lg:col-span-4">
-          <div class="lg:sticky lg:top-24 space-y-4">
-            <div class="rounded-2xl bg-white border border-gray-200 shadow-sm p-4">
-              <div class="flex items-center justify-between mb-3">
-                <h3 class="text-base font-semibold text-gray-900">Project Lainnya</h3>
-                <a href="{{ route('project') }}" class="text-primary text-sm hover:underline">Lihat semua</a>
               </div>
 
-              @if($others->isEmpty())
-                <p class="text-sm text-gray-500">Belum ada.</p>
-              @else
-                <ul class="space-y-3">
-                  @foreach($others as $o)
+              <h1 class="mt-3.5 font-display text-2xl sm:text-3xl lg:text-4xl font-bold text-white leading-tight">
+                {{ $portofolio->name }}
+              </h1>
+
+              @if(!empty($technologies))
+                <div class="mt-5 flex flex-wrap gap-2">
+                  @foreach($technologies as $key)
                     @php
-                      $oThumb = $o->tumbnail ?? $o->thumbnail ?? null;
-                      $oThumbUrl = $oThumb ? \Illuminate\Support\Facades\Storage::url($oThumb) : asset('images/placeholder.webp');
-                      $oDate = null;
-                      if (!empty($o->create_date)) {
-                        try { $oDate = \Illuminate\Support\Carbon::parse($o->create_date)->translatedFormat('d M Y'); } catch (\Exception $e) {}
-                      }
+                      $m = $techMap[$key] ?? ['label' => ucfirst($key), 'icon' => null, 'invert' => false, 'badge' => 'border-white/15 bg-white/5 text-slate-300'];
                     @endphp
-
-                    <li>
-                      <a href="{{ route('project.show', $o->id) }}"
-                         class="group flex gap-3 rounded-lg border border-gray-200 hover:border-blue-300 bg-white p-2 transition">
-                        <div class="w-24 h-16 overflow-hidden rounded-md bg-gray-100 shrink-0">
-                          <img src="{{ $oThumbUrl }}" alt="{{ $o->name }}" class="w-full h-full object-cover">
-                        </div>
-                        <div class="min-w-0">
-                          <p class="text-sm font-medium text-gray-900 line-clamp-2 group-hover:text-blue-600">
-                            {{ $o->name }}
-                          </p>
-                          @if($oDate)
-                            <span class="mt-1 inline-block text-xs text-gray-500">{{ $oDate }}</span>
-                          @endif
-                        </div>
-                      </a>
-                    </li>
+                    <span class="inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium {{ $m['badge'] }}">
+                      @if($m['icon'])
+                        <img
+                          src="{{ asset('tech-icons/'.$m['icon'].'.svg') }}"
+                          alt="{{ $m['label'] }}"
+                          class="h-3.5 w-3.5 object-contain {{ $m['invert'] ? 'invert brightness-200' : '' }}"
+                        >
+                      @endif
+                      {{ $m['label'] }}
+                    </span>
                   @endforeach
-                </ul>
+                </div>
+              @endif
+
+              {{-- Project Description --}}
+              @if(!empty($portofolio->description))
+                <div class="mt-7 pt-7 border-t border-white/10">
+                  <h2 class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-sky-300 mb-3">
+                    Tentang Proyek
+                  </h2>
+                  <div class="text-sm sm:text-base text-slate-300 leading-relaxed space-y-4">
+                    {!! nl2br(e($portofolio->description)) !!}
+                  </div>
+                </div>
+              @endif
+
+              {{-- Project Gallery Thumbnails --}}
+              @if(!empty($gallery) && count($gallery) > 0)
+                <div class="mt-8 pt-7 border-t border-white/10">
+                  <div class="flex items-center justify-between mb-4">
+                    <h2 class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-sky-300">
+                      Galeri Tangkapan Layar ({{ count($gallery) }})
+                    </h2>
+                    <span class="text-xs text-slate-500">Klik gambar untuk pratinjau penuh</span>
+                  </div>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5">
+                    @foreach($gallery as $gUrl)
+                      @php
+                        $lightboxIdx = array_search($gUrl, $allPreviewImages, true);
+                        $targetIdx = $lightboxIdx !== false ? $lightboxIdx : 0;
+                      @endphp
+                      <button
+                        type="button"
+                        @click="openLightbox({{ $targetIdx }})"
+                        class="group relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-[#050914] focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-zoom-in"
+                      >
+                        <img
+                          src="{{ $gUrl }}"
+                          alt="Dokumentasi {{ $portofolio->name }}"
+                          class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                          loading="lazy"
+                          decoding="async"
+                        >
+                        <div class="absolute inset-0 bg-black/0 group-hover:bg-sky-950/35 transition flex items-center justify-center">
+                          <iconify-icon icon="tabler:arrows-maximize" class="text-white text-xl opacity-0 group-hover:opacity-100 transition"></iconify-icon>
+                        </div>
+                      </button>
+                    @endforeach
+                  </div>
+                </div>
               @endif
             </div>
+          </div>
+        </div>
+
+        {{-- RIGHT: Conversion Card + Other Projects Sidebar --}}
+        <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+          {{-- Direct Project Inquiry Card --}}
+          <div class="bento-card rounded-3xl p-6">
+            <div class="relative z-10">
+              <div class="flex items-center gap-3">
+                <img src="{{ asset('default/logo2.png') }}" alt="Olympus Project" class="h-10 w-10 rounded-full ring-1 ring-white/20">
+                <div>
+                  <h3 class="font-display text-base font-bold text-white">Tertarik Sistem Serupa?</h3>
+                  <p class="text-xs text-slate-400">Konsultasi langsung dengan Tim Olympus</p>
+                </div>
+              </div>
+
+              <p class="mt-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                Kami dapat menyesuaikan desain, fitur, dan integrasi seperti proyek <span class="text-white font-medium">{{ $portofolio->name }}</span> sesuai kebutuhan spesifik bisnis Anda.
+              </p>
+
+              <div class="mt-5 space-y-2.5">
+                <a
+                  href="{{ $waInquiryUrl }}"
+                  target="_blank"
+                  rel="noopener"
+                  class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 via-cyan-400 to-indigo-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_0_25px_-5px_rgba(56,189,248,0.55)] transition hover:-translate-y-0.5"
+                >
+                  <iconify-icon icon="tabler:brand-whatsapp" class="text-lg"></iconify-icon>
+                  <span>Tanyakan Estimasi Proyek</span>
+                </a>
+                <a
+                  href="{{ route('home') }}#contact"
+                  class="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-5 py-2.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10"
+                >
+                  <span>Kirim Brief via Formulir</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {{-- Other Projects Card --}}
+          <div class="glass-panel rounded-3xl p-6">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-display text-base font-bold text-white">Proyek Lainnya</h3>
+              <a href="{{ route('project') }}" class="text-xs font-semibold text-sky-300 hover:text-sky-200">
+                Lihat semua
+              </a>
+            </div>
+
+            @if($others->isEmpty())
+              <p class="text-sm text-slate-500">Belum ada proyek lainnya.</p>
+            @else
+              <ul class="space-y-3">
+                @foreach($others as $o)
+                  <li>
+                    <a
+                      href="{{ route('project.show', $o->slug ?: $o->id) }}"
+                      class="group flex items-center gap-3.5 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-2.5 transition hover:border-sky-400/35 hover:bg-white/[0.05]"
+                    >
+                      <div class="h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-[#050914] ring-1 ring-white/10">
+                        <img
+                          src="{{ $o->cover_url }}"
+                          alt="{{ $o->name }}"
+                          class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          loading="lazy"
+                          decoding="async"
+                        >
+                      </div>
+                      <div class="min-w-0 flex-1">
+                        <p class="text-sm font-semibold text-white line-clamp-2 group-hover:text-sky-300 transition-colors">
+                          {{ $o->name }}
+                        </p>
+                        @if($o->formatted_date)
+                          <span class="mt-1 inline-block font-mono text-[11px] text-slate-400">
+                            {{ $o->formatted_date }}
+                          </span>
+                        @endif
+                      </div>
+                    </a>
+                  </li>
+                @endforeach
+              </ul>
+            @endif
           </div>
         </aside>
 
       </div>
     </div>
-  </section>
 
-  {{-- LIGHTBOX POPUP UNTUK GALERI --}}
-  <div id="gl-modal" class="fixed inset-0 hidden z-[80]">
-    <div class="absolute inset-0 bg-black/70"></div>
-    <div class="absolute inset-0 flex items-center justify-center p-4">
-      <img src="" alt="preview" class="max-h-[85vh] max-w-[90vw] rounded-xl shadow-2xl">
+    {{-- Interactive Fullscreen Lightbox Modal --}}
+    <div
+      x-cloak
+      x-show="lightboxOpen"
+      x-transition.opacity.duration.200ms
+      class="fixed inset-0 z-[80] flex items-center justify-center bg-black/90 backdrop-blur-xl p-4"
+      @click.self="closeLightbox()"
+    >
+      {{-- Top Bar --}}
+      <div class="absolute inset-x-0 top-0 flex items-center justify-between px-6 py-4">
+        <span class="rounded-full border border-white/15 bg-white/10 px-3.5 py-1 font-mono text-xs text-slate-200" x-text="(activeIndex + 1) + ' / ' + images.length"></span>
+        <button
+          type="button"
+          @click="closeLightbox()"
+          aria-label="Tutup pratinjau"
+          class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20 cursor-pointer"
+        >
+          <iconify-icon icon="tabler:x" class="text-xl"></iconify-icon>
+        </button>
+      </div>
+
+      {{-- Prev Button --}}
+      <template x-if="images.length > 1">
+        <button
+          type="button"
+          @click.stop="prevImage()"
+          aria-label="Gambar sebelumnya"
+          class="absolute left-4 sm:left-6 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white transition hover:border-sky-400/50 hover:bg-black cursor-pointer"
+        >
+          <iconify-icon icon="tabler:chevron-left" class="text-2xl"></iconify-icon>
+        </button>
+      </template>
+
+      {{-- Active Image --}}
+      <div class="max-h-[85vh] max-w-[90vw] overflow-hidden rounded-2xl ring-1 ring-white/15 shadow-2xl">
+        <img
+          :src="images[activeIndex] || ''"
+          alt="Pratinjau gambar proyek"
+          class="max-h-[85vh] max-w-[90vw] object-contain"
+        >
+      </div>
+
+      {{-- Next Button --}}
+      <template x-if="images.length > 1">
+        <button
+          type="button"
+          @click.stop="nextImage()"
+          aria-label="Gambar berikutnya"
+          class="absolute right-4 sm:right-6 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-black/60 text-white transition hover:border-sky-400/50 hover:bg-black cursor-pointer"
+        >
+          <iconify-icon icon="tabler:chevron-right" class="text-2xl"></iconify-icon>
+        </button>
+      </template>
     </div>
-    <button type="button" aria-label="Close"
-            class="absolute top-4 right-4 rounded-full bg-white/90 px-3 py-1 text-sm font-semibold shadow hover:bg-white">
-      ✕
-    </button>
-  </div>
-
-  <style>
-    /* util sederhana utk clamp 2 baris tanpa plugin */
-    .line-clamp-2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  </style>
-
-  <script>
-    // Lightbox sederhana
-    (function () {
-      const overlay = document.getElementById('gl-modal');
-      const img = overlay.querySelector('img');
-      function open(src){ img.src = src; overlay.classList.remove('hidden'); }
-      function close(){ overlay.classList.add('hidden'); img.src = ''; }
-
-      document.querySelectorAll('[data-gl]').forEach(btn=>{
-        btn.addEventListener('click', e=>{
-          e.preventDefault();
-          open(btn.dataset.gl);
-        })
-      });
-
-      overlay.addEventListener('click', close);
-      overlay.querySelector('button').addEventListener('click', close);
-    })();
-  </script>
+  </section>
 </x-layout>
