@@ -1,8 +1,8 @@
 <x-layout>
   <x-home.hero />
-  <x-home.tools />
+  <x-home.tools :technologies="$featuredTechnologies" />
   <x-home.service :services="$services" />
-  <x-home.project :portos="$portos" />
+  <x-home.project :portos="$portos" :tech-map="$techMap" />
   <x-home.faq :faqs="$faqs" />
   <x-home.contact
     email="olympusproject5@gmail.com"

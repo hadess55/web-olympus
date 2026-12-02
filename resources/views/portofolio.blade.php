@@ -1,23 +1,19 @@
 @php
-  $techMap = [
-    'tailwind'   => ['label' => 'Tailwind CSS', 'icon' => 'tailwind',   'invert' => false, 'badge' => 'border-sky-400/25 bg-sky-400/10 text-sky-300'],
-    'bootstrap'  => ['label' => 'Bootstrap',    'icon' => 'bootstrap',  'invert' => false, 'badge' => 'border-purple-400/25 bg-purple-400/10 text-purple-300'],
-    'react'      => ['label' => 'React',        'icon' => 'react',      'invert' => false, 'badge' => 'border-cyan-400/25 bg-cyan-400/10 text-cyan-300'],
-    'flutter'    => ['label' => 'Flutter',      'icon' => 'flutter',    'invert' => false, 'badge' => 'border-blue-400/25 bg-blue-400/10 text-blue-300'],
-    'wordpress'  => ['label' => 'WordPress',    'icon' => 'wordpress',  'invert' => false, 'badge' => 'border-sky-400/25 bg-sky-400/10 text-sky-200'],
-    'alpine'     => ['label' => 'Alpine.js',    'icon' => 'alpine',     'invert' => false, 'badge' => 'border-indigo-400/25 bg-indigo-400/10 text-indigo-300'],
-    'laravel'    => ['label' => 'Laravel',      'icon' => 'laravel',    'invert' => false, 'badge' => 'border-rose-400/25 bg-rose-400/10 text-rose-300'],
-    'javascript' => ['label' => 'JavaScript',   'icon' => 'javascript', 'invert' => false, 'badge' => 'border-amber-400/25 bg-amber-400/10 text-amber-300'],
-    'nextjs'     => ['label' => 'Next.js',      'icon' => 'nextjs',     'invert' => true,  'badge' => 'border-slate-400/25 bg-white/10 text-slate-200'],
-  ];
+  $techMap = $techMap ?? \App\Models\Technology::fallbackMap();
 
-  $availableTechs = collect($portos->items())
+  $itemsCollection = collect($portos->items());
+  $techCounts = $itemsCollection
     ->flatMap(fn ($item) => is_array($item->technologies) ? $item->technologies : [])
     ->map(fn ($t) => strtolower(trim((string) $t)))
     ->filter()
-    ->unique()
-    ->values()
-    ->all();
+    ->countBy();
+
+  $availableTechs = $techCounts->keys()->values()->all();
+
+  $clientProjectsIndex = $itemsCollection->map(fn ($item) => [
+    'name' => strtolower((string) $item->name),
+    'techs' => array_values(array_filter(array_map(fn ($t) => strtolower(trim((string) $t)), $item->technologies ?? []))),
+  ])->values()->all();
 @endphp
 
 <x-layout
@@ -29,18 +25,31 @@
     x-data="{
       selectedTech: 'all',
       searchQuery: '',
+      catalogIndex: @js($clientProjectsIndex),
       matchesFilter(name, techs) {
         const q = this.searchQuery.trim().toLowerCase();
         const matchSearch = !q || name.toLowerCase().includes(q);
         const matchTech = this.selectedTech === 'all' || techs.includes(this.selectedTech);
         return matchSearch && matchTech;
+      },
+      get visibleCount() {
+        const q = this.searchQuery.trim().toLowerCase();
+        return this.catalogIndex.filter((p) => {
+          const matchSearch = !q || p.name.includes(q);
+          const matchTech = this.selectedTech === 'all' || p.techs.includes(this.selectedTech);
+          return matchSearch && matchTech;
+        }).length;
+      },
+      resetFilters() {
+        this.selectedTech = 'all';
+        this.searchQuery = '';
       }
     }"
   >
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
       {{-- Page Header Banner --}}
-      <div class="bento-card rounded-3xl p-7 sm:p-10 mb-10">
+      <div data-reveal="up" class="bento-card rounded-3xl p-7 sm:p-10 mb-10">
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
           <div class="max-w-2xl">
             <nav class="flex items-center gap-2 text-xs font-mono text-slate-400 mb-4" aria-label="Breadcrumb">
@@ -73,49 +82,58 @@
           @endif
         </div>
 
-        {{-- Technology Filter Pills --}}
+        {{-- Interactive Technology Filter Pills with Live Counter --}}
         @if(count($availableTechs) > 0)
-          <div class="relative z-10 mt-7 pt-6 border-t border-white/[0.07] flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              @click="selectedTech = 'all'"
-              :class="selectedTech === 'all'
-                ? 'border-sky-400/50 bg-sky-400/20 text-sky-200'
-                : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-white'"
-              class="rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer"
-            >
-              Semua Teknologi
-            </button>
-
-            @foreach($availableTechs as $techKey)
-              @php
-                $meta = $techMap[$techKey] ?? ['label' => ucfirst($techKey), 'icon' => null, 'invert' => false];
-              @endphp
+          <div class="relative z-10 mt-7 pt-6 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                @click="selectedTech = '{{ $techKey }}'"
-                :class="selectedTech === '{{ $techKey }}'
-                  ? 'border-sky-400/50 bg-sky-400/20 text-sky-200'
+                @click="selectedTech = 'all'"
+                :class="selectedTech === 'all'
+                  ? 'border-sky-400/55 bg-sky-400/20 text-sky-200 shadow-[0_0_18px_-6px_rgba(56,189,248,0.5)]'
                   : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-white'"
-                class="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-medium transition cursor-pointer"
+                class="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer"
               >
-                @if($meta['icon'])
-                  <img
-                    src="{{ asset('tech-icons/'.$meta['icon'].'.svg') }}"
-                    alt="{{ $meta['label'] }}"
-                    class="h-3.5 w-3.5 object-contain {{ $meta['invert'] ? 'invert brightness-200' : '' }}"
-                  >
-                @endif
-                <span>{{ $meta['label'] }}</span>
+                <span>Semua Teknologi</span>
+                <span class="rounded-md bg-white/10 px-1.5 py-0.5 font-mono text-[10px]">{{ count($portos->items()) }}</span>
               </button>
-            @endforeach
+
+              @foreach($availableTechs as $techKey)
+                @php
+                  $meta = $techMap[$techKey] ?? ['label' => ucfirst($techKey), 'logo_url' => null, 'iconify' => null, 'invert' => false];
+                @endphp
+                <button
+                  type="button"
+                  @click="selectedTech = '{{ $techKey }}'"
+                  :class="selectedTech === '{{ $techKey }}'
+                    ? 'border-sky-400/55 bg-sky-400/20 text-sky-200 shadow-[0_0_18px_-6px_rgba(56,189,248,0.5)]'
+                    : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-white'"
+                  class="inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-medium transition cursor-pointer"
+                >
+                  <x-tech-icon
+                    :logo="$meta['logo_url'] ?? null"
+                    :iconify="$meta['iconify'] ?? null"
+                    :alt="$meta['label']"
+                    :invert="$meta['invert'] ?? false"
+                    size-class="h-3.5 w-3.5"
+                    text-class="text-sm"
+                  />
+                  <span>{{ $meta['label'] }}</span>
+                  <span class="font-mono text-[10px] opacity-65">{{ $techCounts[$techKey] ?? 0 }}</span>
+                </button>
+              @endforeach
+            </div>
+
+            <div class="font-mono text-xs text-slate-400">
+              Menampilkan <span class="text-sky-300 font-semibold" x-text="visibleCount">{{ count($portos->items()) }}</span> proyek
+            </div>
           </div>
         @endif
       </div>
 
       {{-- Portfolio Grid --}}
       @if($portos->isEmpty())
-        <div class="bento-card rounded-3xl p-14 text-center">
+        <div data-reveal="up" class="bento-card rounded-3xl p-14 text-center">
           <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-sky-400">
             <iconify-icon icon="tabler:folder-bolt" class="text-2xl"></iconify-icon>
           </div>
@@ -125,7 +143,29 @@
           </p>
         </div>
       @else
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {{-- Empty Search / Filter Feedback --}}
+        <div
+          x-cloak
+          x-show="visibleCount === 0"
+          x-transition.opacity.duration.200ms
+          class="bento-card rounded-3xl p-12 text-center mb-6"
+        >
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-sky-400">
+            <iconify-icon icon="tabler:search-off" class="text-xl"></iconify-icon>
+          </div>
+          <h2 class="mt-4 font-display text-lg font-bold text-white">Tidak Ada Proyek yang Cocok</h2>
+          <p class="mt-1.5 text-sm text-slate-400">Coba kata kunci lain atau reset filter teknologi.</p>
+          <button
+            type="button"
+            @click="resetFilters()"
+            class="mt-5 inline-flex items-center gap-1.5 rounded-xl border border-sky-400/40 bg-sky-400/15 px-4 py-2 text-xs font-semibold text-sky-200 transition hover:bg-sky-400 hover:text-slate-950 cursor-pointer"
+          >
+            <iconify-icon icon="tabler:refresh" class="text-sm"></iconify-icon>
+            <span>Tampilkan Semua Proyek</span>
+          </button>
+        </div>
+
+        <div data-stagger="75" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           @foreach($portos as $p)
             @php
               $techs = array_values(array_filter(array_map(fn ($t) => strtolower(trim((string) $t)), $p->technologies ?? [])));
@@ -133,8 +173,11 @@
             @endphp
 
             <article
+              data-reveal="up"
               x-show="matchesFilter(@js($p->name), @js($techs))"
-              x-transition.opacity.duration.200ms
+              x-transition:enter="transition ease-out duration-300"
+              x-transition:enter-start="opacity-0 scale-95"
+              x-transition:enter-end="opacity-100 scale-100"
               class="bento-card group flex flex-col rounded-3xl p-3.5"
             >
               {{-- Cover Image --}}
@@ -144,14 +187,22 @@
                   alt="{{ $p->name }}"
                   width="768"
                   height="480"
-                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-107"
                   loading="lazy"
                   decoding="async"
                 >
-                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050914]/80 via-transparent to-black/20"></div>
+                <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050914]/85 via-transparent to-black/20"></div>
 
                 <div class="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/75 ring-1 ring-white/20 backdrop-blur-md">
                   <img src="{{ asset('default/logo2.png') }}" alt="Olympus Project" class="h-6 w-6 rounded-full object-contain">
+                </div>
+
+                {{-- Hover Floating Pill --}}
+                <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <span class="translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 inline-flex items-center gap-1.5 rounded-full border border-sky-300/40 bg-[#050914]/85 px-4 py-2 text-xs font-semibold text-sky-200 backdrop-blur-md shadow-xl">
+                    <span>Buka Studi Kasus</span>
+                    <iconify-icon icon="tabler:arrow-up-right" class="text-sm"></iconify-icon>
+                  </span>
                 </div>
 
                 @if($p->formatted_date)
@@ -173,18 +224,17 @@
                     <div class="mt-3 flex flex-wrap gap-1.5">
                       @foreach(array_slice($techs, 0, $maxTech) as $key)
                         @php
-                          $m = $techMap[$key] ?? ['label' => ucfirst($key), 'icon' => null, 'invert' => false, 'badge' => 'border-white/15 bg-white/5 text-slate-300'];
+                          $m = $techMap[$key] ?? ['label' => ucfirst($key), 'logo_url' => null, 'iconify' => null, 'invert' => false, 'badge' => 'border-white/15 bg-white/5 text-slate-300'];
                         @endphp
                         <span class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium {{ $m['badge'] }}">
-                          @if($m['icon'])
-                            <img
-                              src="{{ asset('tech-icons/'.$m['icon'].'.svg') }}"
-                              alt="{{ $m['label'] }}"
-                              class="h-3 w-3 shrink-0 object-contain {{ $m['invert'] ? 'invert brightness-200' : '' }}"
-                              loading="lazy"
-                              decoding="async"
-                            >
-                          @endif
+                          <x-tech-icon
+                            :logo="$m['logo_url'] ?? null"
+                            :iconify="$m['iconify'] ?? null"
+                            :alt="$m['label']"
+                            :invert="$m['invert'] ?? false"
+                            size-class="h-3 w-3"
+                            text-class="text-xs"
+                          />
                           {{ $m['label'] }}
                         </span>
                       @endforeach

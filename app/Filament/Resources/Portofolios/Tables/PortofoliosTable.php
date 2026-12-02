@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Portofolios\Tables;
 
 use App\Models\Portofolio;
+use App\Models\Technology;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -37,7 +38,8 @@ class PortofoliosTable
 
                 TextColumn::make('technologies')
                     ->label('Teknologi')
-                    ->badge(),
+                    ->badge()
+                    ->formatStateUsing(fn (string $state): string => Technology::labelFor($state)),
 
                 TextColumn::make('create_date')
                     ->label('Tanggal Buat')

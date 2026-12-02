@@ -14,8 +14,21 @@
   x-data="{
     navbarOpen: false,
     scrolled: false,
+    activeSection: '{{ $isProjectPage ? '' : '#home' }}',
     init() {
-      const onScroll = () => { this.scrolled = window.scrollY > 24; };
+      const sectionIds = ['#home', '#services', '#workflow', '#portfolio', '#faq', '#contact'];
+      const onScroll = () => {
+        this.scrolled = window.scrollY > 24;
+        if ({{ $isProjectPage ? 'true' : 'false' }}) return;
+        const probe = window.scrollY + 180;
+        for (let i = sectionIds.length - 1; i >= 0; i--) {
+          const el = document.querySelector(sectionIds[i]);
+          if (el && el.offsetTop <= probe) {
+            this.activeSection = sectionIds[i];
+            break;
+          }
+        }
+      };
       onScroll();
       window.addEventListener('scroll', onScroll, { passive: true });
       this.$watch('navbarOpen', (val) => {
@@ -30,6 +43,7 @@
       const target = document.querySelector(href);
       if (target) {
         e.preventDefault();
+        this.activeSection = href;
         this.scrollTo(href);
         return;
       }
@@ -46,18 +60,18 @@
     }
   }"
   class="fixed inset-x-0 top-0 z-50 transition-all duration-300"
-  :class="scrolled ? 'py-3' : 'py-4 lg:py-5'"
+  :class="scrolled ? 'py-2.5' : 'py-4 lg:py-5'"
 >
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div
       class="flex items-center justify-between rounded-2xl px-4 py-2.5 sm:px-5 transition-all duration-300"
       :class="scrolled
-        ? 'bg-[#080d1a]/85 backdrop-blur-xl border border-white/10 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.9)]'
+        ? 'bg-[#070b17]/88 backdrop-blur-xl border border-white/12 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.92)]'
         : 'bg-[#080d1a]/55 backdrop-blur-md border border-white/[0.07]'"
     >
       {{-- Brand Identity Lockup --}}
       <a href="{{ route('home') }}" class="group flex items-center gap-3 focus:outline-none">
-        <div class="relative flex h-10 w-10 items-center justify-center rounded-full bg-black ring-1 ring-white/20 shadow-[0_0_20px_rgba(56,189,248,0.18)] transition duration-300 group-hover:ring-sky-400/60">
+        <div class="relative flex h-10 w-10 items-center justify-center rounded-full bg-black ring-1 ring-white/20 shadow-[0_0_20px_rgba(56,189,248,0.18)] transition duration-300 group-hover:scale-105 group-hover:ring-sky-400/60">
           <img
             src="{{ asset('default/logo2.png') }}"
             alt="Olympus Project Logo"
@@ -74,15 +88,23 @@
         </div>
       </a>
 
-      {{-- Center Navigation (Desktop) --}}
-      <nav class="hidden lg:flex items-center gap-1 rounded-full border border-white/[0.06] bg-white/[0.02] p-1">
+      {{-- Center Navigation (Desktop with Live Scroll-Spy) --}}
+      <nav class="hidden lg:flex items-center gap-1 rounded-full border border-white/[0.07] bg-white/[0.02] p-1">
         @foreach($navItems as $item)
           <a
             href="{{ $item['href'] }}"
             @click="handleNav($event, '{{ $item['href'] }}')"
-            class="rounded-full px-3.5 py-1.5 text-sm font-medium text-slate-300 transition-all duration-200 hover:bg-white/[0.07] hover:text-white"
+            :class="activeSection === '{{ $item['href'] }}'
+              ? 'bg-sky-400/15 text-sky-200 border-sky-400/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+              : 'border-transparent text-slate-300 hover:bg-white/[0.06] hover:text-white'"
+            class="inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all duration-200"
           >
-            {{ $item['label'] }}
+            <span
+              x-cloak
+              x-show="activeSection === '{{ $item['href'] }}'"
+              class="h-1.5 w-1.5 rounded-full bg-sky-400"
+            ></span>
+            <span>{{ $item['label'] }}</span>
           </a>
         @endforeach
       </nav>
@@ -91,7 +113,7 @@
       <div class="hidden md:flex items-center gap-2.5">
         <a
           href="{{ route('project') }}"
-          class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200 {{ $isProjectPage ? 'bg-white/10 text-white ring-1 ring-sky-400/40' : 'text-slate-300 hover:bg-white/[0.06] hover:text-white ring-1 ring-white/10' }}"
+          class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-medium transition-all duration-200 {{ $isProjectPage ? 'bg-sky-400/15 text-sky-200 ring-1 ring-sky-400/40' : 'text-slate-300 hover:bg-white/[0.06] hover:text-white ring-1 ring-white/10' }}"
         >
           <iconify-icon icon="tabler:layout-grid" class="text-base text-sky-400"></iconify-icon>
           <span>Katalog Project</span>
@@ -99,8 +121,9 @@
 
         <a
           href="#contact"
+          data-magnetic="0.24"
           @click="handleNav($event, '#contact')"
-          class="group relative inline-flex items-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-sky-400 via-cyan-400 to-indigo-500 px-4 py-2 text-sm font-semibold text-slate-950 shadow-[0_0_25px_-5px_rgba(56,189,248,0.55)] transition-all duration-300 hover:shadow-[0_0_32px_-2px_rgba(56,189,248,0.75)] hover:-translate-y-0.5"
+          class="btn-shimmer group relative inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 via-cyan-400 to-indigo-500 px-4 py-2 text-sm font-semibold text-slate-950 shadow-[0_0_25px_-5px_rgba(56,189,248,0.55)] transition-all duration-300 hover:shadow-[0_0_34px_-2px_rgba(56,189,248,0.8)]"
         >
           <span>Mulai Project</span>
           <iconify-icon icon="tabler:arrow-up-right" class="text-base transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></iconify-icon>
@@ -165,7 +188,8 @@
           <a
             href="{{ $item['href'] }}"
             @click="handleNav($event, '{{ $item['href'] }}')"
-            class="flex items-center justify-between rounded-xl px-4 py-3 text-sm font-medium text-slate-300 transition hover:bg-white/[0.06] hover:text-white"
+            :class="activeSection === '{{ $item['href'] }}' ? 'bg-sky-400/10 text-sky-200 border-sky-400/30' : 'border-transparent text-slate-300 hover:bg-white/[0.06] hover:text-white'"
+            class="flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium transition"
           >
             <span>{{ $item['label'] }}</span>
             <iconify-icon icon="tabler:chevron-right" class="text-slate-500"></iconify-icon>
@@ -185,7 +209,7 @@
       <a
         href="#contact"
         @click="handleNav($event, '#contact')"
-        class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 px-4 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/25"
+        class="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-indigo-500 px-4 py-3 text-sm font-semibold text-slate-950 shadow-lg shadow-sky-500/25"
       >
         <span>Konsultasi Gratis</span>
         <iconify-icon icon="tabler:arrow-right"></iconify-icon>

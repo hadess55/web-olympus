@@ -1,33 +1,26 @@
+@props([
+    'portos' => null,
+    'techMap' => null,
+    'swiperId' => 'portfolio-swiper',
+    'seeAllUrl' => null,
+])
+
 @php
-  $techMap = [
-    'tailwind'   => ['label' => 'Tailwind CSS', 'icon' => 'tailwind',   'invert' => false, 'badge' => 'border-sky-400/25 bg-sky-400/10 text-sky-300'],
-    'bootstrap'  => ['label' => 'Bootstrap',    'icon' => 'bootstrap',  'invert' => false, 'badge' => 'border-purple-400/25 bg-purple-400/10 text-purple-300'],
-    'react'      => ['label' => 'React',        'icon' => 'react',      'invert' => false, 'badge' => 'border-cyan-400/25 bg-cyan-400/10 text-cyan-300'],
-    'flutter'    => ['label' => 'Flutter',      'icon' => 'flutter',    'invert' => false, 'badge' => 'border-blue-400/25 bg-blue-400/10 text-blue-300'],
-    'wordpress'  => ['label' => 'WordPress',    'icon' => 'wordpress',  'invert' => false, 'badge' => 'border-sky-400/25 bg-sky-400/10 text-sky-200'],
-    'alpine'     => ['label' => 'Alpine.js',    'icon' => 'alpine',     'invert' => false, 'badge' => 'border-indigo-400/25 bg-indigo-400/10 text-indigo-300'],
-    'laravel'    => ['label' => 'Laravel',      'icon' => 'laravel',    'invert' => false, 'badge' => 'border-rose-400/25 bg-rose-400/10 text-rose-300'],
-    'javascript' => ['label' => 'JavaScript',   'icon' => 'javascript', 'invert' => false, 'badge' => 'border-amber-400/25 bg-amber-400/10 text-amber-300'],
-    'nextjs'     => ['label' => 'Next.js',      'icon' => 'nextjs',     'invert' => true,  'badge' => 'border-slate-400/25 bg-white/10 text-slate-200'],
-  ];
-  $swiperId = $swiperId ?? 'portfolio-swiper';
+  $techMap = $techMap ?? \App\Models\Technology::fallbackMap();
   $canLoop = isset($portos) && $portos->count() > 3;
 @endphp
 
 <section id="portfolio" class="relative py-24 lg:py-28 scroll-mt-24">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    {{-- Header + Carousel Controls --}}
-    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
+    {{-- Editorial Header + Carousel Controls --}}
+    <div data-reveal="up" class="flex flex-col md:flex-row md:items-end md:justify-between gap-6 mb-12">
       <div class="max-w-2xl">
-        <div class="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-400/10 px-3.5 py-1 font-mono text-xs uppercase tracking-[0.2em] text-sky-300">
-          <iconify-icon icon="tabler:briefcase" class="text-sm"></iconify-icon>
-          Portofolio Terpilih
-        </div>
+        <span class="section-index">03 // Portofolio Terpilih</span>
         <h2 class="mt-4 font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
           Karya Nyata yang Telah Kami Bangun
         </h2>
         <p class="mt-3 text-base text-slate-400">
-          Setiap proyek dirancang dengan fokus pada keandalan sistem, estetika visual, dan kemudahan penggunaan.
+          Setiap proyek dirancang dengan fokus pada keandalan sistem, estetika visual, dan kemudahan penggunaan nyata.
         </p>
       </div>
 
@@ -38,7 +31,7 @@
               type="button"
               id="{{ $swiperId }}-prev"
               aria-label="Slide sebelumnya"
-              class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-300 transition hover:border-sky-400/40 hover:bg-white/10 hover:text-white"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-300 transition hover:-translate-x-0.5 hover:border-sky-400/45 hover:bg-white/10 hover:text-white cursor-pointer"
             >
               <iconify-icon icon="tabler:chevron-left" class="text-xl"></iconify-icon>
             </button>
@@ -46,7 +39,7 @@
               type="button"
               id="{{ $swiperId }}-next"
               aria-label="Slide berikutnya"
-              class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-300 transition hover:border-sky-400/40 hover:bg-white/10 hover:text-white"
+              class="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-slate-300 transition hover:translate-x-0.5 hover:border-sky-400/45 hover:bg-white/10 hover:text-white cursor-pointer"
             >
               <iconify-icon icon="tabler:chevron-right" class="text-xl"></iconify-icon>
             </button>
@@ -55,16 +48,17 @@
 
         <a
           href="{{ $seeAllUrl ?? route('project') }}"
-          class="inline-flex items-center gap-2 rounded-xl border border-sky-400/30 bg-sky-400/10 px-5 py-3 text-sm font-semibold text-sky-300 transition hover:bg-sky-400 hover:text-slate-950"
+          data-magnetic="0.2"
+          class="group inline-flex items-center gap-2 rounded-xl border border-sky-400/35 bg-sky-400/10 px-5 py-3 text-sm font-semibold text-sky-300 transition hover:bg-sky-400 hover:text-slate-950"
         >
           <span>Lihat Semua Project</span>
-          <iconify-icon icon="tabler:arrow-up-right" class="text-base"></iconify-icon>
+          <iconify-icon icon="tabler:arrow-up-right" class="text-base transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></iconify-icon>
         </a>
       </div>
     </div>
 
     @if(!isset($portos) || $portos->isEmpty())
-      <div class="bento-card rounded-3xl p-12 text-center">
+      <div data-reveal="up" class="bento-card rounded-3xl p-12 text-center">
         <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-sky-400">
           <iconify-icon icon="tabler:folder-bolt" class="text-2xl"></iconify-icon>
         </div>
@@ -74,7 +68,7 @@
         </p>
       </div>
     @else
-      <div class="swiper olympus-swiper pb-12!" id="{{ $swiperId }}">
+      <div data-reveal="up" style="--reveal-delay: 100ms" class="swiper olympus-swiper pb-12!" id="{{ $swiperId }}">
         <div class="swiper-wrapper">
           @foreach($portos as $p)
             @php
@@ -87,22 +81,30 @@
 
             <div class="swiper-slide h-auto!">
               <article class="bento-card group flex h-full flex-col rounded-3xl p-3.5">
-                {{-- Framed Cover Preview --}}
+                {{-- Framed Cover Preview with Hover Reveal Pill --}}
                 <a href="{{ route('project.show', $p->slug) }}" class="relative block aspect-[16/10] overflow-hidden rounded-2xl bg-[#050914] ring-1 ring-white/10">
                   <img
                     src="{{ $p->cover_url }}"
                     alt="{{ $p->name }}"
                     width="768"
                     height="480"
-                    class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-107"
                     loading="lazy"
                     decoding="async"
                   >
-                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050914]/80 via-transparent to-black/20"></div>
+                  <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050914]/85 via-[#050914]/15 to-black/20 transition-opacity duration-300 group-hover:opacity-95"></div>
 
                   {{-- Brand Stamp --}}
                   <div class="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/75 ring-1 ring-white/20 backdrop-blur-md">
                     <img src="{{ asset('default/logo2.png') }}" alt="Olympus Project" class="h-6 w-6 rounded-full object-contain">
+                  </div>
+
+                  {{-- Hover Floating Action Badge --}}
+                  <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <span class="translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300 inline-flex items-center gap-1.5 rounded-full border border-sky-300/40 bg-[#050914]/85 px-4 py-2 text-xs font-semibold text-sky-200 backdrop-blur-md shadow-xl">
+                      <span>Buka Studi Kasus</span>
+                      <iconify-icon icon="tabler:arrow-up-right" class="text-sm"></iconify-icon>
+                    </span>
                   </div>
 
                   @if($p->formatted_date)
@@ -124,18 +126,17 @@
                       <div class="mt-3 flex flex-wrap gap-1.5">
                         @foreach(array_slice($techs, 0, $maxTech) as $key)
                           @php
-                            $m = $techMap[$key] ?? ['label' => ucfirst($key), 'icon' => null, 'invert' => false, 'badge' => 'border-white/15 bg-white/5 text-slate-300'];
+                            $m = $techMap[$key] ?? ['label' => ucfirst($key), 'logo_url' => null, 'iconify' => null, 'invert' => false, 'badge' => 'border-white/15 bg-white/5 text-slate-300'];
                           @endphp
                           <span class="inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-[11px] font-medium {{ $m['badge'] }}">
-                            @if($m['icon'])
-                              <img
-                                src="{{ asset('tech-icons/'.$m['icon'].'.svg') }}"
-                                alt="{{ $m['label'] }}"
-                                class="h-3 w-3 shrink-0 object-contain {{ $m['invert'] ? 'invert brightness-200' : '' }}"
-                                loading="lazy"
-                                decoding="async"
-                              >
-                            @endif
+                            <x-tech-icon
+                              :logo="$m['logo_url'] ?? null"
+                              :iconify="$m['iconify'] ?? null"
+                              :alt="$m['label']"
+                              :invert="$m['invert'] ?? false"
+                              size-class="h-3 w-3"
+                              text-class="text-xs"
+                            />
                             {{ $m['label'] }}
                           </span>
                         @endforeach

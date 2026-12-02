@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Portofolio;
+use App\Models\Technology;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -81,7 +82,11 @@ class HomeController extends Controller
 
         $portos = Portofolio::orderByRaw('COALESCE(create_date, created_at, id) DESC')->take(6)->get();
 
-        return view('welcome', compact('portos', 'services', 'faqs'));
+        $allTechnologies = Technology::cachedOrderedRecords();
+        $featuredTechnologies = Technology::featuredStackItems($allTechnologies);
+        $techMap = Technology::resolvedMap($allTechnologies);
+
+        return view('welcome', compact('portos', 'services', 'faqs', 'featuredTechnologies', 'techMap'));
     }
 
     public function store(Request $request): RedirectResponse

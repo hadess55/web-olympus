@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Portofolio;
+use App\Models\Technology;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
@@ -25,7 +26,9 @@ class ProjectController extends Controller
                 return $p;
             });
 
-        return view('portofolio', compact('portos'));
+        $techMap = Technology::resolvedMap();
+
+        return view('portofolio', compact('portos', 'techMap'));
     }
 
     public function show(string $id): View
@@ -74,6 +77,8 @@ class ProjectController extends Controller
             ->values()
             ->all();
 
-        return view('show', compact('portofolio', 'coverUrl', 'gallery', 'dateText', 'others', 'technologies'));
+        $techMap = Technology::resolvedMap();
+
+        return view('show', compact('portofolio', 'coverUrl', 'gallery', 'dateText', 'others', 'technologies', 'techMap'));
     }
 }

@@ -1,0 +1,115 @@
+name: Deploy Olympus Project to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy via SSH
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_mysql, dom, filter, gd, zip
+          coverage: none
+
+      - name: Install Composer Dependencies (Production)
+        run: composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install Node Packages & Build Vite Assets
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure SSH Key
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+        run: |
+          HOST_CLEAN=$(printf '%s' "$SSH_HOST" | tr -d '[:space:]')
+          PORT_CLEAN=$(printf '%s' "${SSH_PORT:-65002}" | tr -d '[:space:]')
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -p "$PORT_CLEAN" "$HOST_CLEAN" >> ~/.ssh/known_hosts
+
+      - name: Sync Application to OlympusProject (Isolated from public_html & Subdomains)
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          APP_PATH: ${{ secrets.HOSTINGER_APP_PATH }}
+        run: |
+          HOST_CLEAN=$(printf '%s' "$SSH_HOST" | tr -d '[:space:]')
+          USER_CLEAN=$(printf '%s' "$SSH_USER" | tr -d '[:space:]')
+          PORT_CLEAN=$(printf '%s' "${SSH_PORT:-65002}" | tr -d '[:space:]')
+          TARGET_PATH="${APP_PATH:-domains/olympusprojct.com/OlympusProject}"
+
+          ssh -i ~/.ssh/id_deploy -p "$PORT_CLEAN" "${USER_CLEAN}@${HOST_CLEAN}" "mkdir -p \"\$HOME/${TARGET_PATH}\""
+
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/id_deploy -p ${PORT_CLEAN}" \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.agents/' \
+            --exclude='tests/' \
+            --exclude='node_modules/' \
+            --exclude='.env' \
+            --exclude='storage/' \
+            --exclude='public/storage' \
+            --exclude='public/hot' \
+            ./ "${USER_CLEAN}@${HOST_CLEAN}:${TARGET_PATH}/"
+
+      - name: Run Laravel Post-Deploy Maintenance via SSH
+        env:
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          APP_PATH: ${{ secrets.HOSTINGER_APP_PATH }}
+        run: |
+          HOST_CLEAN=$(printf '%s' "$SSH_HOST" | tr -d '[:space:]')
+          USER_CLEAN=$(printf '%s' "$SSH_USER" | tr -d '[:space:]')
+          PORT_CLEAN=$(printf '%s' "${SSH_PORT:-65002}" | tr -d '[:space:]')
+          TARGET_PATH="${APP_PATH:-domains/olympusprojct.com/OlympusProject}"
+
+          ssh -i ~/.ssh/id_deploy -p "$PORT_CLEAN" "${USER_CLEAN}@${HOST_CLEAN}" bash -s -- "$TARGET_PATH" << 'EOF'
+            set -e
+            cd "$HOME/$1"
+
+            PHP_BIN=$(command -v php83 || ls /opt/alt/php83/usr/bin/php 2>/dev/null || command -v php)
+            echo "Running maintenance with: $PHP_BIN"
+
+            mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/public/technologies bootstrap/cache
+
+            if [ ! -L public/storage ]; then
+              rm -rf public/storage
+              "$PHP_BIN" artisan storage:link --no-interaction
+            fi
+
+            "$PHP_BIN" artisan migrate --force --no-interaction
+            "$PHP_BIN" artisan db:seed --class=TechnologySeeder --force --no-interaction
+            "$PHP_BIN" artisan filament:upgrade --no-interaction
+            "$PHP_BIN" artisan optimize:clear
+            "$PHP_BIN" artisan optimize
+          EOF

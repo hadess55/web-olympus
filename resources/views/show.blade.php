@@ -1,15 +1,5 @@
 @php
-  $techMap = [
-    'tailwind'   => ['label' => 'Tailwind CSS', 'icon' => 'tailwind',   'invert' => false, 'badge' => 'border-sky-400/25 bg-sky-400/10 text-sky-300'],
-    'bootstrap'  => ['label' => 'Bootstrap',    'icon' => 'bootstrap',  'invert' => false, 'badge' => 'border-purple-400/25 bg-purple-400/10 text-purple-300'],
-    'react'      => ['label' => 'React',        'icon' => 'react',      'invert' => false, 'badge' => 'border-cyan-400/25 bg-cyan-400/10 text-cyan-300'],
-    'flutter'    => ['label' => 'Flutter',      'icon' => 'flutter',    'invert' => false, 'badge' => 'border-blue-400/25 bg-blue-400/10 text-blue-300'],
-    'wordpress'  => ['label' => 'WordPress',    'icon' => 'wordpress',  'invert' => false, 'badge' => 'border-sky-400/25 bg-sky-400/10 text-sky-200'],
-    'alpine'     => ['label' => 'Alpine.js',    'icon' => 'alpine',     'invert' => false, 'badge' => 'border-indigo-400/25 bg-indigo-400/10 text-indigo-300'],
-    'laravel'    => ['label' => 'Laravel',      'icon' => 'laravel',    'invert' => false, 'badge' => 'border-rose-400/25 bg-rose-400/10 text-rose-300'],
-    'javascript' => ['label' => 'JavaScript',   'icon' => 'javascript', 'invert' => false, 'badge' => 'border-amber-400/25 bg-amber-400/10 text-amber-300'],
-    'nextjs'     => ['label' => 'Next.js',      'icon' => 'nextjs',     'invert' => true,  'badge' => 'border-slate-400/25 bg-white/10 text-slate-200'],
-  ];
+  $techMap = $techMap ?? \App\Models\Technology::fallbackMap();
 
   $allPreviewImages = array_values(array_unique(array_filter([$coverUrl, ...($gallery ?? [])])));
   $waInquiryUrl = 'https://wa.me/6285947582570?text=' . urlencode("Halo Tim Olympus Project, saya tertarik mendiskusikan pembuatan project serupa dengan: {$portofolio->name}");
@@ -50,7 +40,7 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
       {{-- Top Breadcrumb & Back Link --}}
-      <div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div data-reveal="up" class="mb-8 flex flex-wrap items-center justify-between gap-4">
         <nav class="flex items-center gap-2 text-xs font-mono text-slate-400" aria-label="Breadcrumb">
           <a href="{{ route('home') }}" class="hover:text-sky-300 transition">Beranda</a>
           <span>/</span>
@@ -61,9 +51,9 @@
 
         <a
           href="{{ route('project') }}"
-          class="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-sky-400/40 hover:text-white"
+          class="group inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-xs font-semibold text-slate-200 transition hover:border-sky-400/40 hover:text-white"
         >
-          <iconify-icon icon="tabler:arrow-left" class="text-sky-400 text-sm"></iconify-icon>
+          <iconify-icon icon="tabler:arrow-left" class="text-sky-400 text-sm transition-transform duration-200 group-hover:-translate-x-1"></iconify-icon>
           <span>Kembali ke Katalog</span>
         </a>
       </div>
@@ -72,7 +62,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
         {{-- LEFT: Primary Case Study Content --}}
-        <div class="lg:col-span-8 space-y-6">
+        <div data-reveal="up" style="--reveal-delay: 80ms" class="lg:col-span-8 space-y-6">
           <div class="glass-panel rounded-3xl p-4 sm:p-6">
             {{-- Hero Cover Image --}}
             <div
@@ -83,14 +73,14 @@
                 <img
                   src="{{ $coverUrl }}"
                   alt="{{ $portofolio->name }}"
-                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                  class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   loading="eager"
                   decoding="async"
                 >
               </div>
               <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050914]/70 via-transparent to-transparent"></div>
 
-              <div class="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-black/70 px-3 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md">
+              <div class="absolute bottom-3.5 right-3.5 inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-black/70 px-3 py-1.5 text-xs font-medium text-slate-200 backdrop-blur-md transition group-hover:border-sky-400/45 group-hover:text-sky-200">
                 <iconify-icon icon="tabler:zoom-in" class="text-sky-400"></iconify-icon>
                 <span>Perbesar Gambar</span>
               </div>
@@ -119,16 +109,17 @@
                 <div class="mt-5 flex flex-wrap gap-2">
                   @foreach($technologies as $key)
                     @php
-                      $m = $techMap[$key] ?? ['label' => ucfirst($key), 'icon' => null, 'invert' => false, 'badge' => 'border-white/15 bg-white/5 text-slate-300'];
+                      $m = $techMap[$key] ?? ['label' => ucfirst($key), 'logo_url' => null, 'iconify' => null, 'invert' => false, 'badge' => 'border-white/15 bg-white/5 text-slate-300'];
                     @endphp
-                    <span class="inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium {{ $m['badge'] }}">
-                      @if($m['icon'])
-                        <img
-                          src="{{ asset('tech-icons/'.$m['icon'].'.svg') }}"
-                          alt="{{ $m['label'] }}"
-                          class="h-3.5 w-3.5 object-contain {{ $m['invert'] ? 'invert brightness-200' : '' }}"
-                        >
-                      @endif
+                    <span class="inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition hover:-translate-y-0.5 {{ $m['badge'] }}">
+                      <x-tech-icon
+                        :logo="$m['logo_url'] ?? null"
+                        :iconify="$m['iconify'] ?? null"
+                        :alt="$m['label']"
+                        :invert="$m['invert'] ?? false"
+                        size-class="h-3.5 w-3.5"
+                        text-class="text-sm"
+                      />
                       {{ $m['label'] }}
                     </span>
                   @endforeach
@@ -166,12 +157,12 @@
                       <button
                         type="button"
                         @click="openLightbox({{ $targetIdx }})"
-                        class="group relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-[#050914] focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-zoom-in"
+                        class="group relative aspect-[4/3] overflow-hidden rounded-xl border border-white/10 bg-[#050914] transition hover:-translate-y-0.5 hover:border-sky-400/45 focus:outline-none focus:ring-2 focus:ring-sky-400 cursor-zoom-in"
                       >
                         <img
                           src="{{ $gUrl }}"
                           alt="Dokumentasi {{ $portofolio->name }}"
-                          class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
+                          class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
                           loading="lazy"
                           decoding="async"
                         >
@@ -188,7 +179,7 @@
         </div>
 
         {{-- RIGHT: Conversion Card + Other Projects Sidebar --}}
-        <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+        <aside data-reveal="right" style="--reveal-delay: 140ms" class="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
           {{-- Direct Project Inquiry Card --}}
           <div class="bento-card rounded-3xl p-6">
             <div class="relative z-10">
@@ -209,7 +200,8 @@
                   href="{{ $waInquiryUrl }}"
                   target="_blank"
                   rel="noopener"
-                  class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 via-cyan-400 to-indigo-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_0_25px_-5px_rgba(56,189,248,0.55)] transition hover:-translate-y-0.5"
+                  data-magnetic="0.18"
+                  class="btn-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 via-cyan-400 to-indigo-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-[0_0_25px_-5px_rgba(56,189,248,0.55)] transition hover:shadow-[0_0_35px_-4px_rgba(56,189,248,0.8)]"
                 >
                   <iconify-icon icon="tabler:brand-whatsapp" class="text-lg"></iconify-icon>
                   <span>Tanyakan Estimasi Proyek</span>
@@ -241,13 +233,13 @@
                   <li>
                     <a
                       href="{{ route('project.show', $o->slug ?: $o->id) }}"
-                      class="group flex items-center gap-3.5 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-2.5 transition hover:border-sky-400/35 hover:bg-white/[0.05]"
+                      class="group flex items-center gap-3.5 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-2.5 transition hover:-translate-y-0.5 hover:border-sky-400/35 hover:bg-white/[0.05]"
                     >
                       <div class="h-16 w-24 shrink-0 overflow-hidden rounded-xl bg-[#050914] ring-1 ring-white/10">
                         <img
                           src="{{ $o->cover_url }}"
                           alt="{{ $o->name }}"
-                          class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-107"
                           loading="lazy"
                           decoding="async"
                         >

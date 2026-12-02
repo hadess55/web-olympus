@@ -2,6 +2,7 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
+@source '../../app/Models/Technology.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
@@ -66,21 +67,25 @@
         inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
 }
 
-/* Interactive cursor-tracking glow card */
+/* Interactive cursor-tracking glow & proximity border spotlight card */
 .bento-card {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(7, 11, 22, 0.9) 100%);
+    background: linear-gradient(180deg, rgba(14, 21, 38, 0.76) 0%, rgba(6, 10, 20, 0.92) 100%);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+    border: 1px solid rgba(255, 255, 255, 0.075);
+    transition:
+        transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.35s ease,
+        box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .bento-card:hover {
-    border-color: rgba(56, 189, 248, 0.35);
+    transform: translateY(-4px);
+    border-color: rgba(56, 189, 248, 0.28);
     box-shadow:
-        0 24px 60px -24px rgba(14, 165, 233, 0.25),
+        0 26px 65px -26px rgba(14, 165, 233, 0.28),
         inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
 }
 
@@ -90,18 +95,139 @@
     inset: 0;
     pointer-events: none;
     background: radial-gradient(
-        420px circle at var(--mx, 50%) var(--my, 0%),
-        rgba(56, 189, 248, 0.13),
-        rgba(129, 140, 248, 0.06) 40%,
-        transparent 70%
+        440px circle at var(--mx, -999px) var(--my, -999px),
+        rgba(56, 189, 248, 0.14),
+        rgba(129, 140, 248, 0.06) 42%,
+        transparent 72%
     );
-    opacity: 0;
+    opacity: var(--spotlight-opacity, 0);
     transition: opacity 0.35s ease;
     z-index: 0;
 }
 
-.bento-card:hover::before {
+.bento-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: radial-gradient(
+        280px circle at var(--mx, -999px) var(--my, -999px),
+        rgba(56, 189, 248, 0.72),
+        rgba(129, 140, 248, 0.32) 45%,
+        transparent 75%
+    );
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: var(--border-glow-opacity, 0);
+    transition: opacity 0.3s ease;
+    z-index: 2;
+}
+
+/* Organic film grain to eliminate flat synthetic gradient banding */
+.olympus-noise {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+}
+
+/* Scroll-triggered choreographed reveal (progressive enhancement) */
+html.js-motion [data-reveal] {
+    opacity: 0;
+    filter: blur(6px);
+    will-change: transform, opacity, filter;
+    transition:
+        opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.85s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+
+html.js-motion [data-reveal="up"],
+html.js-motion [data-reveal=""] {
+    transform: translate3d(0, 28px, 0);
+}
+
+html.js-motion [data-reveal="left"] {
+    transform: translate3d(-28px, 0, 0);
+}
+
+html.js-motion [data-reveal="right"] {
+    transform: translate3d(28px, 0, 0);
+}
+
+html.js-motion [data-reveal="scale"] {
+    transform: translate3d(0, 18px, 0) scale(0.96);
+}
+
+html.js-motion [data-reveal].is-revealed {
     opacity: 1;
+    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* 3D Perspective Tilt Container */
+[data-tilt] {
+    transform-style: preserve-3d;
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.18s ease-out;
+    will-change: transform;
+}
+
+[data-tilt].is-tilting {
+    transition: transform 0.06s linear;
+}
+
+/* Specular Shimmer Button */
+.btn-shimmer {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-shimmer::after {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -120%;
+    width: 65%;
+    height: 200%;
+    transform: rotate(24deg);
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.45),
+        transparent
+    );
+    transition: left 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+}
+
+.btn-shimmer:hover::after {
+    left: 145%;
+}
+
+/* Editorial Section Index Marker */
+.section-index {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #7dd3fc;
+}
+
+.section-index::after {
+    content: "";
+    display: inline-block;
+    height: 1px;
+    width: 2.75rem;
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.75), transparent);
 }
 
 /* Infinite smooth marquee with edge fade */

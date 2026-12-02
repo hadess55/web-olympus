@@ -28,15 +28,18 @@
 
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-12">
     {{-- Pre-Footer High-Trust CTA Banner --}}
-    <div class="bento-card rounded-3xl p-8 sm:p-10 lg:p-12 mb-16">
+    <div data-reveal="scale" class="bento-card rounded-3xl p-8 sm:p-10 lg:p-12 mb-16">
       <div class="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-sky-500/15 blur-3xl"></div>
       <div class="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-indigo-500/15 blur-3xl"></div>
 
       <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
         <div class="max-w-2xl">
-          <div class="inline-flex items-center gap-2 rounded-full border border-sky-400/25 bg-sky-400/10 px-3.5 py-1 text-xs font-mono uppercase tracking-wider text-sky-300">
-            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            Siap Menerima Proyek Baru
+          <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-sky-300">
+            <span class="relative flex h-2 w-2">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+            </span>
+            <span>Slot Proyek Baru Tersedia</span>
           </div>
           <h2 class="mt-4 font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white">
             Bangun Fondasi Digital yang Kokoh &amp; Meyakinkan Bersama Olympus Project
@@ -51,17 +54,19 @@
             href="https://wa.me/{{ $whatsapp }}?text={{ urlencode('Halo Tim Olympus Project, saya ingin berkonsultasi mengenai pembuatan website/aplikasi.') }}"
             target="_blank"
             rel="noopener"
-            class="inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-sky-400 via-cyan-400 to-indigo-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_30px_-5px_rgba(56,189,248,0.55)] transition hover:-translate-y-0.5 hover:shadow-[0_0_40px_-4px_rgba(56,189,248,0.75)]"
+            data-magnetic="0.2"
+            class="btn-shimmer inline-flex items-center gap-2.5 rounded-xl bg-gradient-to-r from-sky-400 via-cyan-400 to-indigo-500 px-6 py-3.5 text-sm font-bold text-slate-950 shadow-[0_0_30px_-5px_rgba(56,189,248,0.55)] transition hover:shadow-[0_0_40px_-4px_rgba(56,189,248,0.8)]"
           >
             <iconify-icon icon="tabler:brand-whatsapp" class="text-lg"></iconify-icon>
             <span>Konsultasi via WhatsApp</span>
           </a>
           <a
             href="{{ route('project') }}"
-            class="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-white/10"
+            data-magnetic="0.16"
+            class="group inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] px-6 py-3.5 text-sm font-semibold text-white transition hover:border-sky-400/40 hover:bg-white/10"
           >
             <span>Lihat Karya Kami</span>
-            <iconify-icon icon="tabler:arrow-right" class="text-base text-sky-400"></iconify-icon>
+            <iconify-icon icon="tabler:arrow-right" class="text-base text-sky-400 transition-transform duration-200 group-hover:translate-x-1"></iconify-icon>
           </a>
         </div>
       </div>
@@ -72,7 +77,7 @@
       {{-- Brand Column --}}
       <div class="lg:col-span-4">
         <a href="{{ route('home') }}" class="inline-flex items-center gap-3.5 group">
-          <div class="flex h-12 w-12 items-center justify-center rounded-full bg-black ring-1 ring-white/20 transition group-hover:ring-sky-400/50">
+          <div class="flex h-12 w-12 items-center justify-center rounded-full bg-black ring-1 ring-white/20 transition group-hover:scale-105 group-hover:ring-sky-400/50">
             <img src="{{ asset('default/logo2.png') }}" alt="Olympus Project" class="h-11 w-11 rounded-full object-contain">
           </div>
           <div>
@@ -91,7 +96,7 @@
             target="_blank"
             rel="noopener"
             aria-label="Instagram Olympus Project"
-            class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition hover:border-sky-400/40 hover:bg-sky-400/10 hover:text-sky-300"
+            class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition hover:-translate-y-0.5 hover:border-sky-400/40 hover:bg-sky-400/10 hover:text-sky-300"
           >
             <iconify-icon icon="tabler:brand-instagram" class="text-xl"></iconify-icon>
           </a>
@@ -100,14 +105,14 @@
             target="_blank"
             rel="noopener"
             aria-label="WhatsApp Olympus Project"
-            class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition hover:border-emerald-400/40 hover:bg-emerald-400/10 hover:text-emerald-300"
+            class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition hover:-translate-y-0.5 hover:border-emerald-400/40 hover:bg-emerald-400/10 hover:text-emerald-300"
           >
             <iconify-icon icon="tabler:brand-whatsapp" class="text-xl"></iconify-icon>
           </a>
           <a
             href="mailto:{{ $email }}"
             aria-label="Email Olympus Project"
-            class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition hover:border-indigo-400/40 hover:bg-indigo-400/10 hover:text-indigo-300"
+            class="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.03] text-slate-300 transition hover:-translate-y-0.5 hover:border-indigo-400/40 hover:bg-indigo-400/10 hover:text-indigo-300"
           >
             <iconify-icon icon="tabler:mail" class="text-xl"></iconify-icon>
           </a>
@@ -120,7 +125,7 @@
         <ul class="mt-4 space-y-2.5">
           @foreach($navLinks as $item)
             <li>
-              <a href="{{ $item['href'] }}" class="text-sm text-slate-400 transition hover:text-sky-300">
+              <a href="{{ $item['href'] }}" class="inline-block text-sm text-slate-400 transition hover:translate-x-1 hover:text-sky-300">
                 {{ $item['label'] }}
               </a>
             </li>
