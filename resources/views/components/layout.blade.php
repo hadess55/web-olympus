@@ -1,3 +1,8 @@
+@props([
+    'title' => null,
+    'description' => null,
+])
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark scroll-smooth">
 <head>
@@ -5,7 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   @php
-    $pageTitle = $title
+    $pageTitle = !empty($title)
       ? $title . ' — Olympus Project'
       : 'Olympus Project — Software Studio & Digital Product Agency';
     $pageDescription = $description

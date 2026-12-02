@@ -1,3 +1,7 @@
+@props([
+    'services' => [],
+])
+
 @php
   $bentoSpans = [
     0 => 'lg:col-span-7',

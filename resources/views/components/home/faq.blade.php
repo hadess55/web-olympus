@@ -1,3 +1,7 @@
+@props([
+    'faqs' => [],
+])
+
 <section id="faq" class="relative py-24 border-t border-white/[0.06] bg-[#060a15]/50 scroll-mt-24">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">

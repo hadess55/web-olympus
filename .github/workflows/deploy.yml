@@ -70,15 +70,15 @@ jobs:
 
           rsync -az --delete \
             -e "ssh -i ~/.ssh/id_deploy -p ${PORT_CLEAN}" \
-            --exclude='.git/' \
-            --exclude='.github/' \
-            --exclude='.agents/' \
-            --exclude='tests/' \
-            --exclude='node_modules/' \
-            --exclude='.env' \
-            --exclude='storage/' \
-            --exclude='public/storage' \
-            --exclude='public/hot' \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/.agents/' \
+            --exclude='/tests/' \
+            --exclude='/node_modules/' \
+            --exclude='/.env' \
+            --exclude='/storage/' \
+            --exclude='/public/storage' \
+            --exclude='/public/hot' \
             ./ "${USER_CLEAN}@${HOST_CLEAN}:${TARGET_PATH}/"
 
       - name: Run Laravel Post-Deploy Maintenance via SSH
